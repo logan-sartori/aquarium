@@ -2,8 +2,7 @@
 #include "raylib.h"
 
 typedef struct {
-    Model fish_model;
-    Model rock_model;
+    Model clownfish_model;
     int   loaded;
 } Assets;
 

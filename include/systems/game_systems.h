@@ -16,3 +16,4 @@ void sys_movement(World* w, CommandBuffer* cb, EventQueue* eq, float dt);
 void sys_collision(World* w, CommandBuffer* cb, EventQueue* eq, float dt);
 void sys_ui_input(World* w, CommandBuffer* cb, EventQueue* eq, float dt);
 void sys_render(World* w, CommandBuffer* cb, EventQueue* eq, float dt);
+void sys_age(World* w, CommandBuffer* cb, EventQueue* eq, float dt);

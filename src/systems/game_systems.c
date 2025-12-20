@@ -1,6 +1,4 @@
 #include "systems/game_systems.h"
-#include "constants.h"
-#include "ecs/ecs.h"
 #include "raymath.h"
 #include <math.h>
 #include <stdio.h>
@@ -11,6 +9,17 @@ static FrameContext g_ctx;
 
 void systems_set_context(FrameContext ctx) { g_ctx = ctx; }
 
+void sys_age(World *w, CommandBuffer *cb, EventQueue *eq, float dt) {
+    (void)cb;
+    (void)eq;
+
+    for (int i = 0; i < w->fish_ages.dense_count; i++) {
+        int id = w->fish_ages.dense[i];
+        FishAge *g = &w->fish_ages.data[i];
+        g->age += dt;
+    }
+}
+
 void sys_ai(World *w, CommandBuffer *cb, EventQueue *eq, float dt) {
     (void)cb;
     (void)eq;
@@ -20,18 +29,21 @@ void sys_ai(World *w, CommandBuffer *cb, EventQueue *eq, float dt) {
         Position *p = PositionSet_get(&w->positions, id);
         Velocity *v = VelocitySet_get(&w->velocities, id);
 
+        FishStats *st = FishStatsSet_get(&w->fish_stats, id);
+        FishType *t = &w->fish_types.types[st->type_id];
+
         ai->timer -= dt;
         if (ai->timer <= 0.0f) {
             ai->target = (Vector3){((float)rand() / RAND_MAX) * 10.0f - 5.0f, 0.0f,
                                    ((float)rand() / RAND_MAX) * 10.0f - 5.0f};
-            ai->timer = WANDER_TIME;
+            ai->timer = t->wander_time;
         }
 
         Vector3 dir = Vector3Subtract(ai->target, p->pos);
         float len = Vector3Length(dir);
         if (len > 0.01f)
             dir = Vector3Scale(dir, 1.0f / len);
-        v->vel = Vector3Scale(dir, FISH_SPEED);
+        v->vel = Vector3Scale(dir, t->speed);
     }
 }
 

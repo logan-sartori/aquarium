@@ -5,6 +5,7 @@
 #include "ecs/entity.h"
 #include "ecs/components.h"
 #include "ecs/sparse_set.h"
+#include "game/fish_types.h"
 
 DECLARE_SPARSE_SET(Position,   PositionSet,  MAX_ENTITIES)
 DECLARE_SPARSE_SET(Velocity,   VelocitySet,  MAX_ENTITIES)
@@ -13,6 +14,8 @@ DECLARE_SPARSE_SET(Ai,         AiSet,        MAX_ENTITIES)
 DECLARE_SPARSE_SET(Collision,  CollisionSet, MAX_ENTITIES)
 DECLARE_SPARSE_SET(UiButton,   UiButtonSet,  MAX_ENTITIES)
 DECLARE_SPARSE_SET(UiLabel,    UiLabelSet,   MAX_ENTITIES)
+DECLARE_SPARSE_SET(FishStats,  FishStatsSet, MAX_ENTITIES)
+DECLARE_SPARSE_SET(FishAge,    FishAgeSet, MAX_ENTITIES)
 
 typedef struct {
     uint32_t generations[MAX_ENTITIES];
@@ -26,6 +29,9 @@ typedef struct {
     CollisionSet  collisions;
     UiButtonSet   ui_buttons;
     UiLabelSet    ui_labels;
+    FishTypeTable fish_types;
+    FishStatsSet  fish_stats;
+    FishAgeSet    fish_ages;
 } World;
 
 void   world_init(World* w);
