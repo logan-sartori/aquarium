@@ -1,24 +1,99 @@
 #include "core/assets.h"
+#include "raylib.h"
 #include <string.h>
 
-void assets_load_for_types(Assets *a, const FishTypeTable *types) {
+void assets_init(Assets *a) {
     memset(a, 0, sizeof(*a));
-    a->loaded = 1;
+    a->initialized = true;
+}
 
-    for (int i = 0; i < types->count; i++) {
-        a->fish_models[i] = LoadModel(types->types[i].model_path);
-        a->fish_loaded[i] = 1;
+void assets_destroy(Assets *a) {
+    if (!a || !a->initialized)
+        return;
+
+    for (int i = 0; i < a->count; i++) {
+        if (a->loaded[i]) {
+            UnloadModel(a->models[i]);
+            a->loaded[i] = false;
+        }
+    }
+
+    a->count = 0;
+    a->initialized = false;
+}
+
+static int assets_find_model_by_path(const Assets *a, const char *path) {
+    for (int i = 0; i < a->count; i++) {
+        if (strcmp(a->paths[i], path) == 0)
+            return i;
+    }
+    return -1;
+}
+
+int assets_register_model(Assets *a, const char *path) {
+    if (!a || !a->initialized || !path || !path[0])
+        return -1;
+
+    int existing = assets_find_model_by_path(a, path);
+    if (existing >= 0)
+        return existing;
+
+    if (a->count >= MAX_MODELS) {
+        TraceLog(LOG_FATAL, "assets_register_model: MAX_MODELS reached (%d)\n", MAX_MODELS);
+        return -1;
+    }
+
+    int id = a->count++;
+
+    // store path for future dedup
+    strncpy(a->paths[id], path, sizeof(a->paths[id]) - 1);
+    a->paths[id][sizeof(a->paths[id]) - 1] = '\0';
+
+    // load model
+    if (!FileExists(path)) {
+        TraceLog(LOG_ERROR, "Missing model file: %s", path);
+        return -1;
+    }
+    a->models[id] = LoadModel(path);
+
+    // raylib doesn’t give a super consistent “invalid model” signal across versions.
+    // We at least mark it loaded and you’ll visually notice if the path is wrong.
+    // If you want stronger checking later, we can add file-exists checks.
+    a->loaded[id] = true;
+
+    return id;
+}
+
+Model *assets_get_model(Assets *a, int model_id) {
+    if (!a || !a->initialized)
+        return NULL;
+    if (model_id < 0 || model_id >= a->count)
+        return NULL;
+    if (!a->loaded[model_id])
+        return NULL;
+    return &a->models[model_id];
+}
+
+void assets_register_fish_types(Assets *a, FishTypeTable *fish_types) {
+    for (int i = 0; i < fish_types->count; i++) {
+        int id = assets_register_model(a, fish_types->types[i].model_path);
+        fish_types->types[i].model_id = id;
+
+        if (id < 0) {
+            TraceLog(LOG_ERROR, "Failed to register model for fish type '%s' path '%s'\n",
+                     fish_types->types[i].name, fish_types->types[i].model_path);
+        }
     }
 }
 
-void assets_unload_for_types(Assets *a, const FishTypeTable *types) {
-    if (!a->loaded) return;
+void assets_register_prop_types(Assets *a, PropTypeTable *prop_types) {
+    for (int i = 0; i < prop_types->count; i++) {
+        int id = assets_register_model(a, prop_types->types[i].model_path);
+        prop_types->types[i].model_id = id;
 
-    for (int i = 0; i < types->count; i++) {
-        if (a->fish_loaded[i]) {
-            UnloadModel(a->fish_models[i]);
-            a->fish_loaded[i] = 0;
+        if (id < 0) {
+            TraceLog(LOG_ERROR, "Failed to register prop model '%s' path '%s'\n",
+                     prop_types->types[i].name, prop_types->types[i].model_path);
         }
     }
-    a->loaded = 0;
 }

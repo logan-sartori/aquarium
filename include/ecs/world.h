@@ -2,24 +2,26 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "constants.h"
+#include "core/constants.h"
 #include "ecs/entity.h"
 #include "ecs/components.h"
 #include "ecs/sparse_set.h"
 #include "game/fish_types.h"
+#include "game/prop_types.h"
 
 DECLARE_SPARSE_SET(Position,    PositionSet, MAX_ENTITIES)
 DECLARE_SPARSE_SET(RenderModel, ModelSet,    MAX_ENTITIES)
 
 typedef struct {
-    uint32_t generations[MAX_ENTITIES];
+    u32 generations[MAX_ENTITIES];
     bool     alive[MAX_ENTITIES];
 
-    uint32_t next_index;
-    uint32_t free_stack[MAX_ENTITIES];
-    uint32_t free_count;
+    u32 next_index;
+    u32 free_stack[MAX_ENTITIES];
+    u32 free_count;
 
     FishTypeTable fish_types;
+    PropTypeTable prop_types;
 
     PositionSet positions;
     ModelSet    models;

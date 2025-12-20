@@ -1,10 +1,11 @@
 #pragma once
 #include <stdint.h>
-#include "constants.h"
+#include "core/constants.h"
 
 typedef struct {
     char  name[32];
     char  model_path[128];
+    int   model_id;
     int   cost;
     float speed;
     int   sell_value;

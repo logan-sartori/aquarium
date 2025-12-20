@@ -1,12 +1,12 @@
 #pragma once
 #include <stdint.h>
 
-typedef uint32_t Entity;
+typedef u32 Entity;
 #define INVALID_ENTITY ((Entity)0)
 
-static inline Entity make_entity(uint32_t index, uint32_t generation) {
+static inline Entity make_entity(u32 index, u32 generation) {
     return (generation << 16) | (index & 0xFFFF);
 }
 
-static inline uint32_t entity_index(Entity e) { return e & 0xFFFF; }
-static inline uint32_t entity_generation(Entity e) { return e >> 16; }
+static inline u32 entity_index(Entity e) { return e & 0xFFFF; }
+static inline u32 entity_generation(Entity e) { return e >> 16; }
