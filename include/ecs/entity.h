@@ -1,6 +1,5 @@
 #pragma once
 #include <stdint.h>
-#include <stdbool.h>
 
 typedef uint32_t Entity;
 #define INVALID_ENTITY ((Entity)0)
