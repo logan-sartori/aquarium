@@ -1,6 +1,7 @@
 #include "game/spawn.h"
+#include "core/assets.h"
 
-Entity spawn_fish(World *w, const GameContext *gc, int type_id, Vector3 pos) {
+Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, Vector3 pos) {
     Entity e = world_new_entity(w);
     if (e == INVALID_ENTITY)
         return INVALID_ENTITY;
@@ -13,13 +14,17 @@ Entity spawn_fish(World *w, const GameContext *gc, int type_id, Vector3 pos) {
     PositionSet_add(&w->positions, id, (Position){pos});
 
     int model_id = gc->fish_types.types[type_id].model_id;
+    if (model_id < 0 || !assets_get_model(assets, model_id)) {
+        TraceLog(LOG_ERROR, "Failed to spawn fish: invalid or unloaded model for type '%s'", gc->fish_types.types[type_id].name);
+        return INVALID_ENTITY;
+    }
     RenderModel rm = {.model_id = model_id, .scale = gc->fish_types.types[type_id].scale};
     ModelSet_add(&w->models, id, rm);
 
     return e;
 }
 
-Entity spawn_prop(World *w, const GameContext *gc, int prop_type_id, Vector3 pos) {
+Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type_id, Vector3 pos) {
     Entity e = world_new_entity(w);
     if (e == INVALID_ENTITY)
         return INVALID_ENTITY;
@@ -32,6 +37,10 @@ Entity spawn_prop(World *w, const GameContext *gc, int prop_type_id, Vector3 pos
     PositionSet_add(&w->positions, id, (Position){pos});
 
     int model_id = gc->prop_types.types[prop_type_id].model_id;
+    if (model_id < 0 || !assets_get_model(assets, model_id)) {
+        TraceLog(LOG_ERROR, "Failed to spawn prop: invalid or unloaded model for type '%s'", gc->prop_types.types[prop_type_id].name);
+        return INVALID_ENTITY;
+    }
     ModelSet_add(&w->models, id, (RenderModel){.model_id = model_id, .scale = 1.0f});
 
     return e;
