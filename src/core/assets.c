@@ -77,6 +77,22 @@ Model *assets_get_model(Assets *a, int model_id) {
     return &a->models[model_id];
 }
 
+void assets_set_render_shader(Assets *a, Shader shader) {
+    if (!a || !a->initialized)
+        return;
+
+    a->render_shader = shader;
+
+    // Apply shader to all loaded models
+    for (int i = 0; i < a->count; i++) {
+        if (a->loaded[i]) {
+            for (int j = 0; j < a->models[i].materialCount; j++) {
+                a->models[i].materials[j].shader = shader;
+            }
+        }
+    }
+}
+
 void assets_register_fish_types(Assets *a, FishTypeTable *fish_types) {
     for (int i = 0; i < fish_types->count; i++) {
         int id = assets_register_model(a, fish_types->types[i].model_path);

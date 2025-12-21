@@ -7,9 +7,6 @@ void world_init(World *w) {
     memset(w, 0, sizeof(*w));
     w->next_index = 1;
 
-    fish_types_load(&w->fish_types, FISH_TYPES_PATH);
-    prop_types_load(&w->prop_types, PROP_TYPES_PATH);
-
     PositionSet_init(&w->positions);
     ModelSet_init(&w->models);
 }

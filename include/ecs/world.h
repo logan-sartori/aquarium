@@ -20,9 +20,6 @@ typedef struct {
     u32 free_stack[MAX_ENTITIES];
     u32 free_count;
 
-    FishTypeTable fish_types;
-    PropTypeTable prop_types;
-
     PositionSet positions;
     ModelSet    models;
 } World;
