@@ -5,12 +5,18 @@
 
 #include "systems/render_system.h"
 #include "game/scene.h"
+#include "raymath.h"
 #include <raylib.h>
 #include <rlgl.h>
-#include "raymath.h"
 
 /**
  * @brief Renders all visible entities in the world.
+ *
+ * Draws models for entities with RenderModel components, applying rotations
+ * for fish and handling backface culling for proper appearance.
+ *
+ * @param w ECS World with entities to render.
+ * @param ctx Frame context with camera, assets, lighting.
  */
 void render_system(World *w, FrameContext ctx) {
     BeginMode3D(ctx.camera);

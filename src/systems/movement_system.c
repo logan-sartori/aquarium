@@ -42,23 +42,45 @@ void movement_system(World *w) {
 
     // Collision resolution: prevent overlapping entities
     // WHY: Hard collisions ensure fish and props don't clip through each other,
-    // maintaining visual and logical separation.
+    // maintaining visual and logical separation. Food is excluded to allow eating.
     // HOW: Post-movement pairwise checks; if entities overlap (distance < min_dist),
     // separate them equally along the collision normal.
-    float min_dist = 2.0f; // Minimum separation distance
+    float min_dist = COLLISION_MIN_DISTANCE;
     for (int i = 0; i < w->positions.dense_count; i++) {
+        int id1 = w->positions.dense[i];
         Position *p1 = &w->positions.data[i];
+        // Skip collision for food entities
+        if (FoodSet_try_get(&w->foods, id1))
+            continue;
+
         for (int j = i + 1; j < w->positions.dense_count; j++) {
+            int id2 = w->positions.dense[j];
             Position *p2 = &w->positions.data[j];
+            // Skip collision for food entities
+            if (FoodSet_try_get(&w->foods, id2))
+                continue;
+
             Vector3 diff = Vector3Subtract(p1->pos, p2->pos);
             float dist = Vector3Length(diff);
             if (dist < min_dist && dist > 0) {
                 Vector3 normal = Vector3Normalize(diff);
                 float overlap = min_dist - dist;
                 // Separate by half the overlap each to share the correction
-                p1->pos = Vector3Add(p1->pos, Vector3Scale(normal, overlap * 0.5f));
-                p2->pos = Vector3Subtract(p2->pos, Vector3Scale(normal, overlap * 0.5f));
+                p1->pos = Vector3Add(p1->pos,
+                                     Vector3Scale(normal, overlap * COLLISION_RESOLUTION_FACTOR));
+                p2->pos = Vector3Subtract(
+                    p2->pos, Vector3Scale(normal, overlap * COLLISION_RESOLUTION_FACTOR));
             }
+        }
+    }
+
+    // Update food floating motion
+    for (int i = 0; i < w->foods.dense_count; i++) {
+        int id = w->foods.dense[i];
+        Velocity *vel = VelocitySet_try_get(&w->velocities, id);
+        if (vel) {
+            // Gentle floating: oscillate y velocity
+            vel->vel.y = 0.1f + sinf(GetTime() * 2.0f) * 0.05f;
         }
     }
 

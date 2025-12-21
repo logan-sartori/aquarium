@@ -8,6 +8,16 @@
 
 /**
  * @brief Spawns a fish entity at the specified position.
+ *
+ * Creates a new fish entity with Position, Velocity, Rotation, Fish, Animation,
+ * and RenderModel components. Initializes fish-specific data like state and direction.
+ *
+ * @param w ECS World to add entity to.
+ * @param gc GameContext for fish type data.
+ * @param assets Asset system for model loading.
+ * @param type_id Index of fish type to spawn.
+ * @param pos Initial position.
+ * @return New entity ID or INVALID_ENTITY on failure.
  */
 Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, Vector3 pos) {
     Entity e = world_new_entity(w);
@@ -22,13 +32,13 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
     PositionSet_add(&w->positions, id, (Position){pos});
     VelocitySet_add(&w->velocities, id, (Velocity){(Vector3){0, 0, 0}});
     RotationSet_add(&w->rotations, id, (Rotation){0.0f, 0.0f});
-    FishSet_add(&w->fish, id, (Fish){type_id, FISH_IDLE, 0.0f, (Vector3){0, 0, 1}});
+    FishSet_add(&w->fish, id, (Fish){type_id, FISH_IDLE, 0.0f, (Vector3){0, 0, 1}, true, 0.0f});
     AnimationSet_add(&w->animations, id, (AnimationData){0, 0.0f});
 
     int model_id = gc->fish_types.types[type_id].model_id;
     if (model_id < 0 || !assets_get_model(assets, model_id)) {
         TraceLog(LOG_ERROR, "Failed to spawn fish: invalid or unloaded model for type '%s'",
-                  gc->fish_types.types[type_id].name);
+                 gc->fish_types.types[type_id].name);
         return INVALID_ENTITY;
     }
 
@@ -77,6 +87,7 @@ Entity spawn_food(World *w, Assets *assets, Vector3 pos) {
     int id = (int)entity_index(e);
 
     PositionSet_add(&w->positions, id, (Position){pos});
+    VelocitySet_add(&w->velocities, id, (Velocity){(Vector3){0, 0.1f, 0}});
     FoodSet_add(&w->foods, id, (Food){});
 
     // Use rock model as food for now

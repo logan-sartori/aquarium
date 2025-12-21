@@ -1,6 +1,9 @@
 /**
  * @file init.c
  * @brief Game initialization implementation.
+ *
+ * Handles setup of the ECS world, asset loading, game context, lighting,
+ * and initial entity spawning.
  */
 
 #include "game/init.h"
@@ -8,6 +11,11 @@
 
 /**
  * @brief Initializes all game subsystems.
+ *
+ * Sets up the ECS world, loads fish/prop types and assets, initializes
+ * lighting, and spawns initial entities.
+ *
+ * @param gs Pointer to GameState to initialize.
  */
 void init_game(GameState *gs) {
     world_init(&gs->world);

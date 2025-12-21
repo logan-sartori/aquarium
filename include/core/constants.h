@@ -21,6 +21,52 @@
 #define FISH_TYPES_PATH "assets/fish_types.cfg" /**< Path to fish type configuration file */
 #define PROP_TYPES_PATH "assets/prop_types.cfg" /**< Path to prop type configuration file */
 
+// =============================================================================
+// BEHAVIOR SYSTEM CONSTANTS
+// =============================================================================
+#define IDLE_DURATION_BASE 5.0f
+#define IDLE_DURATION_VARIANCE 10.0f
+#define IDLE_SPEED_MULTIPLIER 0.1f
+#define SWIMMING_IDLE_CHANCE 0.005f // 0.5% per frame
+
+// Schooling forces (Reynolds' boids)
+#define SCHOOLING_COHESION_WEIGHT 0.3f
+#define SCHOOLING_ALIGNMENT_WEIGHT 0.3f
+#define SCHOOLING_SEPARATION_WEIGHT 0.3f
+
+// Environmental forces
+#define GENERAL_SEPARATION_WEIGHT 1.0f
+#define FOOD_ATTRACTION_WEIGHT 3.0f
+#define BOUNDS_FORCE_WEIGHT 0.3f
+
+// Movement and rotation
+#define ROTATION_LERP_FACTOR 0.2f
+#define PITCH_LIMIT (PI / 12.0f) // Max tilt angle
+
+// Distances and ranges
+#define SEPARATION_DISTANCE 5.0f
+#define EAT_DISTANCE 2.0f
+#define FOOD_SEEK_DISTANCE 15.0f
+#define AGGRESSIVE_FOOD_DISTANCE 10.0f // Distance to break from school
+
+// Random movement
+#define RANDOM_DIRECTION_SPREAD 2.0f
+#define RANDOM_DIRECTION_VERTICAL_SPREAD 0.5f
+
+// =============================================================================
+// MOVEMENT SYSTEM CONSTANTS
+// =============================================================================
+#define TANK_WIDTH 50.0f
+#define TANK_DEPTH 25.0f
+#define TANK_HEIGHT 20.0f
+#define COLLISION_MIN_DISTANCE 2.0f
+#define COLLISION_RESOLUTION_FACTOR 0.5f
+
+// =============================================================================
+// BEHAVIORAL TIMERS
+// =============================================================================
+#define MODE_SWITCH_INTERVAL 60.0f // Seconds between school/explore cycles
+
 // Type aliases for clarity
 typedef uint8_t u8;
 typedef uint16_t u16;

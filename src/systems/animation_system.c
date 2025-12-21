@@ -9,6 +9,12 @@
 
 /**
  * @brief Updates animation state for all animated entities.
+ *
+ * Advances animation frames for entities with AnimationData components,
+ * looping animations as needed.
+ *
+ * @param w ECS World with animated entities.
+ * @param assets Asset system for animation data.
  */
 void animation_system(World *w, Assets *assets) {
     for (int i = 0; i < w->animations.dense_count; i++) {

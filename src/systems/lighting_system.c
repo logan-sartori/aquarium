@@ -8,6 +8,11 @@
 
 /**
  * @brief Initializes the lighting system with default values.
+ *
+ * Loads the lighting shader, sets up uniform locations, and configures
+ * default key and fill lights for underwater ambiance.
+ *
+ * @param l Pointer to Lighting struct to initialize.
  */
 void lighting_init(Lighting *l) {
     l->shader = LoadShader("assets/shaders/lighting.vs", "assets/shaders/lighting.fs");
@@ -38,6 +43,12 @@ void lighting_init(Lighting *l) {
 
 /**
  * @brief Applies lighting settings to the active shader.
+ *
+ * Updates shader uniforms with light directions, colors, intensities,
+ * and camera view position for dynamic lighting.
+ *
+ * @param l Lighting configuration.
+ * @param cam Active camera for view position.
  */
 void lighting_apply(const Lighting *l, Camera cam) {
     SetShaderValue(l->shader, l->view_pos_loc, &cam.position, SHADER_UNIFORM_VEC3);

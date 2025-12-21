@@ -9,6 +9,10 @@
 
 /**
  * @brief Initializes the assets system.
+ *
+ * Zeros out the Assets struct and marks it as initialized.
+ *
+ * @param a Pointer to Assets to initialize.
  */
 void assets_init(Assets *a) {
     memset(a, 0, sizeof(*a));

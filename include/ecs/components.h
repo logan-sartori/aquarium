@@ -41,6 +41,8 @@ typedef struct {
     FishState state;
     float state_timer;
     Vector3 target_dir;
+    bool prefer_school;
+    float mode_timer;
 } Fish;
 
 /** @brief Food component for edible particles */
