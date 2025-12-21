@@ -33,7 +33,12 @@ typedef struct {
 } Rotation;
 
 /** @brief Fish behavior states */
-typedef enum { FISH_IDLE, FISH_SWIMMING } FishState;
+typedef enum {
+    FISH_IDLE,     /**< Fish is hovering in place */
+    FISH_SWIMMING, /**< Fish is actively swimming */
+    FISH_EATING,   /**< Fish is consuming food */
+    FISH_FLEEING   /**< Fish is avoiding threats or crowding */
+} FishState;
 
 /** @brief Fish component identifying fish entities and their type */
 typedef struct {

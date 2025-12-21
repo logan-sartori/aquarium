@@ -113,27 +113,23 @@ void behavior_system(World *w, const GameContext *gc) {
 
         fish->state_timer += dt;
 
-        // Fish behavior states: IDLE (hovering) and SWIMMING (active movement)
-        // WHY: Fish alternate between resting and active phases for realism.
-        if (fish->state == FISH_IDLE) {
+         // Fish behavior states: IDLE (hovering), SWIMMING (active movement), EATING (consuming food), FLEEING (avoiding threats)
+         // WHY: Fish exhibit varied behaviors for dynamic and realistic simulation.
+         if (fish->state == FISH_IDLE) {
             // WHY: Hovering conserves energy and mimics natural pauses.
             // HOW: Move slowly in a stable direction with slight random perturbations.
             vel->vel = Vector3Scale(fish->target_dir, speed * IDLE_SPEED_MULTIPLIER);
 
             // Update rotation to face movement direction
             rot->yaw = atan2f(fish->target_dir.z, -fish->target_dir.x);
-            rot->pitch = 0.0f; // No vertical tilt for horizontal swimming
+            rot->pitch = 0.0f;
 
-            // Transition to swimming after random time
-            if (fish->state_timer >
-                IDLE_DURATION_BASE + ((float)rand() / RAND_MAX) * IDLE_DURATION_VARIANCE) {
+            // Transition back to swimming after eating duration
+            if (fish->state_timer > EATING_DURATION) {
                 fish->state = FISH_SWIMMING;
                 fish->state_timer = 0.0f;
-                // Initialize with random direction
-                fish->target_dir = generate_random_direction(RANDOM_DIRECTION_SPREAD,
-                                                             RANDOM_DIRECTION_VERTICAL_SPREAD);
             }
-        } else { // FISH_SWIMMING
+        } else if (fish->state == FISH_SWIMMING) {
             Position *p = PositionSet_try_get(&w->positions, id);
             if (!p)
                 continue;
@@ -200,7 +196,7 @@ void behavior_system(World *w, const GameContext *gc) {
             food_attraction = Vector3Scale(food_attraction, 1.0f); // Strong motivation weight
 
             // Schooling vs. Individual Behavior
-            // WHY: Group fish exhibit coordinated movement; singles wander freely.
+            // WHY: Group fish exhibit coordinated movement for safety and efficiency.
             if (fish->type_id == clownfish_type && school_count > 1 && fish->prefer_school) {
                 // WHY: Boids algorithm-inspired schooling for realistic group dynamics.
                 // HOW: Combine steering forces (Reynolds' rules) to guide movement.
@@ -209,8 +205,8 @@ void behavior_system(World *w, const GameContext *gc) {
                 Vector3 to_center = Vector3Subtract(avg_pos, p->pos);
                 float dist_to_center = Vector3Length(to_center);
                 Vector3 cohesion = dist_to_center > 0.1f
-                                       ? Vector3Scale(Vector3Normalize(to_center), 0.3f)
-                                       : (Vector3){0};
+                                    ? Vector3Scale(Vector3Normalize(to_center), 0.3f)
+                                    : (Vector3){0};
 
                 // Alignment: Match average group direction for synchronized movement
                 Vector3 alignment = Vector3Scale(avg_dir, 0.3f);
@@ -278,7 +274,7 @@ void behavior_system(World *w, const GameContext *gc) {
 
             // Calculate current facing direction from rotation (adjusted for model orientation)
             Vector3 current_dir = (Vector3){-cosf(rot->yaw) * cosf(rot->pitch), sinf(rot->pitch),
-                                            sinf(rot->yaw) * cosf(rot->pitch)};
+                                           sinf(rot->yaw) * cosf(rot->pitch)};
 
             // Smoothly interpolate to target direction
             Vector3 new_dir = Vector3Lerp(current_dir, fish->target_dir, 0.2f);
@@ -286,7 +282,7 @@ void behavior_system(World *w, const GameContext *gc) {
 
             // Update rotation to match new direction
             rot->yaw = atan2f(new_dir.z, -new_dir.x);
-            rot->pitch = 0.0f; // No vertical tilt for horizontal swimming
+            rot->pitch = 0.0f;
 
             // Set velocity based on facing direction
             vel->vel = Vector3Scale(new_dir, speed);
@@ -297,6 +293,68 @@ void behavior_system(World *w, const GameContext *gc) {
                 fish->state_timer = 0.0f;
                 // Set a stable hovering direction
                 fish->target_dir = generate_random_direction(0.5f, 0.2f);
+            }
+
+            // Transition to fleeing if too crowded
+            if (Vector3Length(calculate_separation_force(w, p->pos, id, FLEE_DISTANCE)) > 1.0f) {
+                fish->state = FISH_FLEEING;
+                fish->state_timer = 0.0f;
+            }
+
+            // Transition to eating when food is very close
+            bool near_food = false;
+            for (int k = 0; k < w->foods.dense_count; k++) {
+                int food_id = w->foods.dense[k];
+                Position *food_pos = PositionSet_try_get(&w->positions, food_id);
+                if (food_pos) {
+                    Vector3 to_food = Vector3Subtract(food_pos->pos, p->pos);
+                    float dist = Vector3Length(to_food);
+                    if (dist < EAT_DISTANCE) {
+                        near_food = true;
+                        break;
+                    }
+                }
+            }
+            if (near_food) {
+                fish->state = FISH_EATING;
+                fish->state_timer = 0.0f;
+            }
+        } else if (fish->state == FISH_EATING) {
+            // Slow movement while eating
+            vel->vel = Vector3Scale(fish->target_dir, speed * 0.5f); // Half speed
+
+            // Update rotation to face movement direction
+            rot->yaw = atan2f(fish->target_dir.z, -fish->target_dir.x);
+            rot->pitch = 0.0f;
+
+            // Transition back to swimming after eating duration
+            if (fish->state_timer > EATING_DURATION) {
+                fish->state = FISH_SWIMMING;
+                fish->state_timer = 0.0f;
+            }
+        } else if (fish->state == FISH_FLEEING) {
+            Position *p_flee = PositionSet_try_get(&w->positions, id);
+            if (!p_flee)
+                continue;
+
+            // Flee from crowding
+            Vector3 separation = calculate_separation_force(w, p_flee->pos, id, FLEE_DISTANCE);
+            if (Vector3Length(separation) > 0) {
+                fish->target_dir = Vector3Normalize(separation);
+            } else {
+                fish->target_dir = generate_random_direction(RANDOM_DIRECTION_SPREAD, RANDOM_DIRECTION_VERTICAL_SPREAD);
+            }
+
+            vel->vel = Vector3Scale(fish->target_dir, speed * 1.2f); // Faster fleeing
+
+            // Update rotation to face movement direction
+            rot->yaw = atan2f(fish->target_dir.z, -fish->target_dir.x);
+            rot->pitch = 0.0f;
+
+            // Transition back to swimming if no longer crowded
+            if (Vector3Length(calculate_separation_force(w, p_flee->pos, id, FLEE_DISTANCE)) < 0.5f) {
+                fish->state = FISH_SWIMMING;
+                fish->state_timer = 0.0f;
             }
         }
     }

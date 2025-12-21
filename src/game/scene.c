@@ -26,11 +26,14 @@ void scene_init_default(Scene *s) {
 }
 
 /**
- * @brief Renders the scene environment.
+ * @brief Renders the scene environment, including bounding planes.
+ * @param s Pointer to scene data.
+ * @param assets Pointer to asset manager.
  */
 void scene_render(const Scene *s, Assets *assets) {
-    // Draw semi-transparent bounding planes first (skip front z=12.5 to avoid obstructing view)
-    rlDisableBackfaceCulling(); // Show both sides of planes
+    // Draw semi-transparent bounding planes first to avoid depth issues with ground
+    // Skips front plane (z=12.5) to prevent view obstruction
+    rlDisableBackfaceCulling(); // Render both sides of transparent planes
 
     rlBegin(RL_TRIANGLES);
 

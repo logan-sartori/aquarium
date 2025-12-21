@@ -15,6 +15,123 @@
 #include "systems/movement_system.h"
 #include "raylib.h"
 #include "raymath.h"
+#include <string.h> // for memset
+
+/**
+ * @brief Cell structure for spatial partitioning grid.
+ * Holds up to 20 entity IDs per cell for collision checks.
+ */
+typedef struct {
+    int entities[20]; /**< Array of entity IDs in this cell */
+    int count;        /**< Number of entities in this cell */
+} GridCell;
+
+/**
+ * @brief 3D grid for spatial partitioning of collision entities.
+ * Divides the tank into cells to optimize collision detection.
+ */
+typedef struct {
+    GridCell cells[GRID_X][GRID_Y][GRID_Z]; /**< 3D array of grid cells */
+} CollisionGrid;
+
+/**
+ * @brief Populates the collision grid with movable entities.
+ * @param grid Pointer to the collision grid to populate.
+ * @param w Pointer to the ECS world.
+ */
+static void populate_collision_grid(CollisionGrid *grid, const World *w) {
+    memset(grid, 0, sizeof(CollisionGrid));
+    for (int i = 0; i < w->positions.dense_count; i++) {
+        int id = w->positions.dense[i];
+        Position *p = &w->positions.data[i];
+        // Skip food for collision
+        if (FoodSet_try_get(&w->foods, id)) continue;
+
+        int cx = (int)((p->pos.x + 25.0f) / GRID_SIZE);
+        int cy = (int)(p->pos.y / GRID_SIZE);
+        int cz = (int)((p->pos.z + 12.5f) / GRID_SIZE);
+        if (cx >= 0 && cx < GRID_X && cy >= 0 && cy < GRID_Y && cz >= 0 && cz < GRID_Z) {
+            GridCell *cell = &grid->cells[cx][cy][cz];
+            if (cell->count < 20) {
+                cell->entities[cell->count++] = id;
+            }
+        }
+    }
+}
+
+/**
+ * @brief Resolves collisions within a single grid cell.
+ * @param grid Pointer to the collision grid.
+ * @param cx X index of the cell.
+ * @param cy Y index of the cell.
+ * @param cz Z index of the cell.
+ * @param w Pointer to the ECS world.
+ */
+static void resolve_cell_collisions(const CollisionGrid *grid, int cx, int cy, int cz, World *w) {
+    GridCell *cell = &grid->cells[cx][cy][cz];
+    for (int i = 0; i < cell->count; i++) {
+        int id1 = cell->entities[i];
+        Position *p1 = PositionSet_try_get(&w->positions, id1);
+        if (!p1) continue;
+        for (int j = i + 1; j < cell->count; j++) {
+            int id2 = cell->entities[j];
+            Position *p2 = PositionSet_try_get(&w->positions, id2);
+            if (!p2) continue;
+            Vector3 diff = Vector3Subtract(p1->pos, p2->pos);
+            float dist = Vector3Length(diff);
+            if (dist < COLLISION_MIN_DISTANCE && dist > 0) {
+                Vector3 normal = Vector3Normalize(diff);
+                float overlap = COLLISION_MIN_DISTANCE - dist;
+                p1->pos = Vector3Add(p1->pos, Vector3Scale(normal, overlap * COLLISION_RESOLUTION_FACTOR));
+                p2->pos = Vector3Subtract(p2->pos, Vector3Scale(normal, overlap * COLLISION_RESOLUTION_FACTOR));
+            }
+        }
+    }
+}
+
+/**
+ * @brief Resolves collisions between a cell and its adjacent cells.
+ * Only checks adjacent cells with higher indices to avoid duplicate checks.
+ * @param grid Pointer to the collision grid.
+ * @param cx X index of the current cell.
+ * @param cy Y index of the current cell.
+ * @param cz Z index of the current cell.
+ * @param w Pointer to the ECS world.
+ */
+static void resolve_adjacent_collisions(const CollisionGrid *grid, int cx, int cy, int cz, World *w) {
+    GridCell *cell = &grid->cells[cx][cy][cz];
+    for (int dx = -1; dx <= 1; dx++) {
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dy == 0 && dz == 0) continue;
+                // Only check adjacent cells with higher indices to avoid duplicates
+                if (dx < 0 || (dx == 0 && dy < 0) || (dx == 0 && dy == 0 && dz < 0)) continue;
+                int ax = cx + dx, ay = cy + dy, az = cz + dz;
+                if (ax >= 0 && ax < GRID_X && ay >= 0 && ay < GRID_Y && az >= 0 && az < GRID_Z) {
+                    GridCell *adj = &grid->cells[ax][ay][az];
+                    for (int i = 0; i < cell->count; i++) {
+                        int id1 = cell->entities[i];
+                        Position *p1 = PositionSet_try_get(&w->positions, id1);
+                        if (!p1) continue;
+                        for (int j = 0; j < adj->count; j++) {
+                            int id2 = adj->entities[j];
+                            Position *p2 = PositionSet_try_get(&w->positions, id2);
+                            if (!p2) continue;
+                            Vector3 diff = Vector3Subtract(p1->pos, p2->pos);
+                            float dist = Vector3Length(diff);
+                            if (dist < COLLISION_MIN_DISTANCE && dist > 0) {
+                                Vector3 normal = Vector3Normalize(diff);
+                                float overlap = COLLISION_MIN_DISTANCE - dist;
+                                p1->pos = Vector3Add(p1->pos, Vector3Scale(normal, overlap * COLLISION_RESOLUTION_FACTOR));
+                                p2->pos = Vector3Subtract(p2->pos, Vector3Scale(normal, overlap * COLLISION_RESOLUTION_FACTOR));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 /**
  * @brief Updates positions and resolves collisions for movable entities.
@@ -40,36 +157,17 @@ void movement_system(World *w) {
         }
     }
 
-    // Collision resolution: prevent overlapping entities
-    // WHY: Hard collisions ensure fish and props don't clip through each other,
-    // maintaining visual and logical separation. Food is excluded to allow eating.
-    // HOW: Post-movement pairwise checks; if entities overlap (distance < min_dist),
-    // separate them equally along the collision normal.
-    float min_dist = COLLISION_MIN_DISTANCE;
-    for (int i = 0; i < w->positions.dense_count; i++) {
-        int id1 = w->positions.dense[i];
-        Position *p1 = &w->positions.data[i];
-        // Skip collision for food entities
-        if (FoodSet_try_get(&w->foods, id1))
-            continue;
+    // Collision resolution using spatial grid
+    // WHY: Reduces O(n^2) collision checks to localized grid-based checks for better performance.
+    // HOW: Populate grid with entities, then check collisions within cells and between adjacent cells.
+    CollisionGrid grid;
+    populate_collision_grid(&grid, w);
 
-        for (int j = i + 1; j < w->positions.dense_count; j++) {
-            int id2 = w->positions.dense[j];
-            Position *p2 = &w->positions.data[j];
-            // Skip collision for food entities
-            if (FoodSet_try_get(&w->foods, id2))
-                continue;
-
-            Vector3 diff = Vector3Subtract(p1->pos, p2->pos);
-            float dist = Vector3Length(diff);
-            if (dist < min_dist && dist > 0) {
-                Vector3 normal = Vector3Normalize(diff);
-                float overlap = min_dist - dist;
-                // Separate by half the overlap each to share the correction
-                p1->pos = Vector3Add(p1->pos,
-                                     Vector3Scale(normal, overlap * COLLISION_RESOLUTION_FACTOR));
-                p2->pos = Vector3Subtract(
-                    p2->pos, Vector3Scale(normal, overlap * COLLISION_RESOLUTION_FACTOR));
+    for (int cx = 0; cx < GRID_X; cx++) {
+        for (int cy = 0; cy < GRID_Y; cy++) {
+            for (int cz = 0; cz < GRID_Z; cz++) {
+                resolve_cell_collisions(&grid, cx, cy, cz, w);
+                resolve_adjacent_collisions(&grid, cx, cy, cz, w);
             }
         }
     }
