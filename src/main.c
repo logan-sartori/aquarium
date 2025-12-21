@@ -1,5 +1,6 @@
 #include "game/init.h"
 #include "raylib.h"
+#include "systems/animation_system.h"
 #include "systems/behavior_system.h"
 #include "systems/movement_system.h"
 #include "systems/render_system.h"
@@ -27,6 +28,7 @@ int main(void) {
     };
 
     while (!WindowShouldClose()) {
+        animation_system(&gs.world, &gs.assets);
         behavior_system(&gs.world, &gs.game_context);
         movement_system(&gs.world);
 

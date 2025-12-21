@@ -14,6 +14,9 @@ void assets_destroy(Assets *a) {
     for (int i = 0; i < a->count; i++) {
         if (a->loaded[i]) {
             UnloadModel(a->models[i]);
+            if (a->animations[i]) {
+                UnloadModelAnimations(a->animations[i], a->anim_counts[i]);
+            }
             a->loaded[i] = false;
         }
     }
@@ -56,6 +59,10 @@ int assets_register_model(Assets *a, const char *path) {
     }
     a->models[id] = LoadModel(path);
 
+    // Load animations if available
+    a->anim_counts[id] = 0;
+    a->animations[id] = LoadModelAnimations(path, &a->anim_counts[id]);
+
     if (a->render_shader.id != 0) {
         for (int i = 0; i < a->models[id].materialCount; i++) {
             a->models[id].materials[i].shader = a->render_shader;
@@ -75,6 +82,15 @@ Model *assets_get_model(Assets *a, int model_id) {
     if (!a->loaded[model_id])
         return NULL;
     return &a->models[model_id];
+}
+
+ModelAnimation *assets_get_animations(Assets *a, int model_id, int *count) {
+    if (!a || !a->initialized || model_id < 0 || model_id >= a->count || !a->loaded[model_id]) {
+        *count = 0;
+        return NULL;
+    }
+    *count = a->anim_counts[model_id];
+    return a->animations[model_id];
 }
 
 void assets_set_render_shader(Assets *a, Shader shader) {
