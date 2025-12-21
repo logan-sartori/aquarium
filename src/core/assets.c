@@ -56,13 +56,12 @@ int assets_register_model(Assets *a, const char *path) {
     }
     a->models[id] = LoadModel(path);
 
-    for (int i = 0; i < a->models[id].materialCount; i++) {
-        a->models[id].materials[i].shader = a->render_shader;
+    if (a->render_shader.id != 0) {
+        for (int i = 0; i < a->models[id].materialCount; i++) {
+            a->models[id].materials[i].shader = a->render_shader;
+        }
     }
 
-    // raylib doesn’t give a super consistent “invalid model” signal across versions.
-    // We at least mark it loaded and you’ll visually notice if the path is wrong.
-    // If you want stronger checking later, we can add file-exists checks.
     a->loaded[id] = true;
 
     return id;

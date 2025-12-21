@@ -6,6 +6,7 @@ typedef struct {
     char  name[32];
     char  model_path[128];
     int   model_id;
+    float scale;
     int   cost;
     float speed;
     int   sell_value;

@@ -13,7 +13,8 @@ Entity spawn_fish(World *w, int type_id, Vector3 pos) {
     PositionSet_add(&w->positions, id, (Position){pos});
 
     int model_id = w->fish_types.types[type_id].model_id;
-    ModelSet_add(&w->models, id, (RenderModel){.model_id = model_id});
+    RenderModel rm = {.model_id = model_id, .scale = w->fish_types.types[type_id].scale};
+    ModelSet_add(&w->models, id, rm);
 
     return e;
 }
@@ -31,7 +32,7 @@ Entity spawn_prop(World *w, int prop_type_id, Vector3 pos) {
     PositionSet_add(&w->positions, id, (Position){pos});
 
     int model_id = w->prop_types.types[prop_type_id].model_id;
-    ModelSet_add(&w->models, id, (RenderModel){.model_id = model_id});
+    ModelSet_add(&w->models, id, (RenderModel){.model_id = model_id, .scale = 1.0f});
 
     return e;
 }

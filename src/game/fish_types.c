@@ -35,11 +35,11 @@ int fish_types_load(FishTypeTable *t, const char *path) {
         char name[32] = {0};
         char model[128] = {0};
 
-        int n =
-            sscanf(line, " %31[^,], %127[^,], %d, %f, %d, %f, %f, %f", name, model, &ft.cost,
-                   &ft.speed, &ft.sell_value, &ft.grow_time, &ft.wander_time, &ft.wander_radius);
+        int n = sscanf(line, " %31[^,], %127[^,], %d, %f, %d, %f, %f, %f, %f", name, model,
+                       &ft.cost, &ft.speed, &ft.sell_value, &ft.grow_time, &ft.wander_time,
+                       &ft.wander_radius, &ft.scale);
 
-        if (n != 8)
+        if (n != 9)
             continue;
 
         rtrim(name);
