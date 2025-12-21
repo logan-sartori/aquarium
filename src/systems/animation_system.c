@@ -5,6 +5,7 @@
 
 #include "systems/animation_system.h"
 #include "core/assets.h"
+#include <math.h>
 #include <raylib.h>
 
 /**
@@ -33,8 +34,6 @@ void animation_system(World *w, Assets *assets) {
         UpdateModelAnimation(*assets_get_model(assets, rm->model_id), anim,
                              anim_data->current_time);
         anim_data->current_time += GetFrameTime() * 24.0f; // Assume 24 FPS
-        if (anim_data->current_time >= anim.frameCount) {
-            anim_data->current_time = 0.0f; // Loop
-        }
+        // Let UpdateModelAnimation handle looping
     }
 }

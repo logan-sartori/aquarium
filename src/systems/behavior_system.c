@@ -122,8 +122,7 @@ void behavior_system(World *w, const GameContext *gc) {
 
             // Update rotation to face movement direction
             rot->yaw = atan2f(fish->target_dir.z, -fish->target_dir.x);
-            rot->pitch = asinf(Clamp(fish->target_dir.y, -1.0f, 1.0f));
-            rot->pitch = Clamp(rot->pitch, -PI / 4.0f, PI / 4.0f);
+            rot->pitch = 0.0f; // No vertical tilt for horizontal swimming
 
             // Transition to swimming after random time
             if (fish->state_timer >
@@ -287,8 +286,7 @@ void behavior_system(World *w, const GameContext *gc) {
 
             // Update rotation to match new direction
             rot->yaw = atan2f(new_dir.z, -new_dir.x);
-            rot->pitch = asinf(Clamp(new_dir.y, -1.0f, 1.0f));
-            rot->pitch = Clamp(rot->pitch, -PI / 4.0f, PI / 4.0f); // Prevent extreme angles
+            rot->pitch = 0.0f; // No vertical tilt for horizontal swimming
 
             // Set velocity based on facing direction
             vel->vel = Vector3Scale(new_dir, speed);

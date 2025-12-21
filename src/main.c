@@ -14,6 +14,8 @@
 #include "systems/behavior_system.h"
 #include "systems/movement_system.h"
 #include "systems/render_system.h"
+#include <stdlib.h>
+#include <time.h>
 
 /**
  * @brief Main application entry point.
@@ -27,10 +29,11 @@ int main(void) {
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(1280, 800, "Aquarium");
     SetTargetFPS(120);
+    srand(time(NULL)); // Seed random number generator
 
     Camera camera = {0};
-    camera.position = (Vector3){0, 10, 25};
-    camera.target = (Vector3){0, 5, 0};
+    camera.position = (Vector3){0, 12, 30};
+    camera.target = (Vector3){0, 8, 0};
     camera.up = (Vector3){0, 1, 0};
     camera.fovy = 45;
     camera.projection = CAMERA_PERSPECTIVE;

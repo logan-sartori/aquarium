@@ -4,6 +4,7 @@
  */
 
 #include "game/scene.h"
+#include <rlgl.h>
 #include <string.h>
 
 /**
@@ -28,6 +29,95 @@ void scene_init_default(Scene *s) {
  * @brief Renders the scene environment.
  */
 void scene_render(const Scene *s, Assets *assets) {
+    // Draw semi-transparent bounding planes first (skip front z=12.5 to avoid obstructing view)
+    rlDisableBackfaceCulling(); // Show both sides of planes
+
+    rlBegin(RL_TRIANGLES);
+
+    // Bottom plane (y=-0.01)
+    rlColor4ub(0, 0, 0, 60);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(-25.0f, -0.01f, 12.5f);
+    rlVertex3f(25.0f, -0.01f, 12.5f);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(25.0f, -0.01f, 12.5f);
+    rlVertex3f(25.0f, -0.01f, -12.5f);
+
+    // Top plane (y=20)
+    rlColor4ub(0, 0, 0, 40);
+    rlVertex3f(-25.0f, 20.0f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, 12.5f);
+    rlVertex3f(-25.0f, 20.0f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, 12.5f);
+    rlVertex3f(-25.0f, 20.0f, 12.5f);
+
+    // Left plane (x=-25)
+    rlColor4ub(0, 0, 0, 50);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(-25.0f, 20.0f, -12.5f);
+    rlVertex3f(-25.0f, 20.0f, 12.5f);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(-25.0f, 20.0f, 12.5f);
+    rlVertex3f(-25.0f, -0.01f, 12.5f);
+
+    // Right plane (x=25)
+    rlColor4ub(0, 0, 0, 60);
+    rlVertex3f(25.0f, -0.01f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, 12.5f);
+    rlVertex3f(25.0f, 20.0f, -12.5f);
+    rlVertex3f(25.0f, -0.01f, -12.5f);
+    rlVertex3f(25.0f, -0.01f, 12.5f);
+    rlVertex3f(25.0f, 20.0f, 12.5f);
+
+    // Back plane (z=-12.5)
+    rlColor4ub(0, 0, 0, 50);
+    rlVertex3f(25.0f, 20.0f, -12.5f);
+    rlVertex3f(-25.0f, 20.0f, -12.5f);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, -12.5f);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(25.0f, -0.01f, -12.5f);
+
+    // Top plane (y=20)
+    rlColor4ub(0, 0, 0, 40);
+    rlVertex3f(-25.0f, 20.0f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, 12.5f);
+    rlVertex3f(-25.0f, 20.0f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, 12.5f);
+    rlVertex3f(-25.0f, 20.0f, 12.5f);
+
+    // Left plane (x=-25)
+    rlColor4ub(0, 0, 0, 50);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(-25.0f, 20.0f, -12.5f);
+    rlVertex3f(-25.0f, 20.0f, 12.5f);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(-25.0f, 20.0f, 12.5f);
+    rlVertex3f(-25.0f, -0.01f, 12.5f);
+
+    // Right plane (x=25) - higher opacity, reversed winding
+    rlColor4ub(0, 0, 0, 60);
+    rlVertex3f(25.0f, -0.01f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, 12.5f);
+    rlVertex3f(25.0f, 20.0f, -12.5f);
+    rlVertex3f(25.0f, -0.01f, -12.5f);
+    rlVertex3f(25.0f, -0.01f, 12.5f);
+    rlVertex3f(25.0f, 20.0f, 12.5f);
+
+    // Back plane (z=-12.5), adjusted winding
+    rlColor4ub(0, 0, 0, 50);
+    rlVertex3f(25.0f, 20.0f, -12.5f);
+    rlVertex3f(-25.0f, 20.0f, -12.5f);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(25.0f, 20.0f, -12.5f);
+    rlVertex3f(-25.0f, -0.01f, -12.5f);
+    rlVertex3f(25.0f, -0.01f, -12.5f);
+
+    rlEnd();
+    rlEnableBackfaceCulling();
+
     Model *ground = assets_get_model(assets, s->ground_model_id);
     if (ground)
         DrawModel(*ground, s->ground_pos, .5f, WHITE);

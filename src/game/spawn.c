@@ -5,6 +5,7 @@
 
 #include "game/spawn.h"
 #include "core/assets.h"
+#include <stdlib.h>
 
 /**
  * @brief Spawns a fish entity at the specified position.
@@ -32,10 +33,24 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
     PositionSet_add(&w->positions, id, (Position){pos});
     VelocitySet_add(&w->velocities, id, (Velocity){(Vector3){0, 0, 0}});
     RotationSet_add(&w->rotations, id, (Rotation){0.0f, 0.0f});
-    FishSet_add(&w->fish, id, (Fish){type_id, FISH_IDLE, 0.0f, (Vector3){0, 0, 1}, true, 0.0f});
-    AnimationSet_add(&w->animations, id, (AnimationData){0, 0.0f});
-
     int model_id = gc->fish_types.types[type_id].model_id;
+    if (model_id < 0 || !assets_get_model(assets, model_id)) {
+        TraceLog(LOG_ERROR, "Failed to spawn fish: invalid or unloaded model for type '%s'",
+                 gc->fish_types.types[type_id].name);
+        return INVALID_ENTITY;
+    }
+
+    FishSet_add(&w->fish, id, (Fish){type_id, FISH_IDLE, 0.0f, (Vector3){0, 0, 1}, true, 0.0f});
+
+    // Randomize animation start time to prevent synchronization
+    float initial_time = 0.0f;
+    int anim_count;
+    ModelAnimation *animations = assets_get_animations(assets, model_id, &anim_count);
+    if (animations && anim_count > 0) {
+        ModelAnimation anim = animations[0]; // Assuming anim_index 0
+        initial_time = ((float)rand() / RAND_MAX) * anim.frameCount;
+    }
+    AnimationSet_add(&w->animations, id, (AnimationData){0, initial_time});
     if (model_id < 0 || !assets_get_model(assets, model_id)) {
         TraceLog(LOG_ERROR, "Failed to spawn fish: invalid or unloaded model for type '%s'",
                  gc->fish_types.types[type_id].name);
