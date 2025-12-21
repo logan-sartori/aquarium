@@ -20,6 +20,7 @@ void world_init(World *w) {
     VelocitySet_init(&w->velocities);
     RotationSet_init(&w->rotations);
     FishSet_init(&w->fish);
+    FoodSet_init(&w->foods);
     AnimationSet_init(&w->animations);
 }
 
@@ -33,4 +34,20 @@ Entity world_new_entity(World *w) {
     u32 id = w->next_index++;
     w->alive[id] = true;
     return make_entity(id, w->generations[id]);
+}
+
+void world_destroy_entity(World *w, Entity e) {
+    u32 idx = entity_index(e);
+    if (!w->alive[idx]) return;
+    w->alive[idx] = false;
+    // Remove from all sets
+    PositionSet_remove(&w->positions, idx);
+    ModelSet_remove(&w->models, idx);
+    VelocitySet_remove(&w->velocities, idx);
+    RotationSet_remove(&w->rotations, idx);
+    FishSet_remove(&w->fish, idx);
+    FoodSet_remove(&w->foods, idx);
+    AnimationSet_remove(&w->animations, idx);
+    // Add to free list
+    w->free_stack[w->free_count++] = idx;
 }

@@ -19,6 +19,11 @@ void spawn_entities(World *w, const GameContext *gc, Assets *assets) {
         spawn_fish(w, gc, assets, clownfish_type, (Vector3){5, 5, 0});
     }
 
+    // Spawn some food
+    spawn_food(w, assets, (Vector3){0, 10, 0});
+    spawn_food(w, assets, (Vector3){-3, 8, 2});
+    spawn_food(w, assets, (Vector3){3, 12, -2});
+
     int rock_type = prop_type_index_by_name(&gc->prop_types, "rock_small");
     if (rock_type >= 0) {
         spawn_prop(w, gc, assets, rock_type, (Vector3){-5, 2.5f, 3});

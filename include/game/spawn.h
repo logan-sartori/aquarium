@@ -32,4 +32,13 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
  * @param pos Spawn position
  * @return New entity ID
  */
-Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int type_id, Vector3 pos);
+Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type_id, Vector3 pos);
+
+/**
+ * @brief Spawns a food entity at the specified position.
+ * @param w Pointer to ECS World
+ * @param assets Pointer to Assets system
+ * @param pos Spawn position
+ * @return New entity ID
+ */
+Entity spawn_food(World *w, Assets *assets, Vector3 pos);
