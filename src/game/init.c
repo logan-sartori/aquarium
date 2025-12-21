@@ -1,6 +1,14 @@
+/**
+ * @file init.c
+ * @brief Game initialization implementation.
+ */
+
 #include "game/init.h"
 #include "game/spawn_manager.h"
 
+/**
+ * @brief Initializes all game subsystems.
+ */
 void init_game(GameState *gs) {
     world_init(&gs->world);
     game_context_init(&gs->game_context);

@@ -1,7 +1,15 @@
+/**
+ * @file prop_types.c
+ * @brief Implementation of prop type loading and management.
+ */
+
 #include "game/prop_types.h"
 #include <stdio.h>
 #include <string.h>
 
+/**
+ * @brief Removes trailing whitespace from a string.
+ */
 static void rtrim(char *s) {
     size_t n = strlen(s);
     while (n > 0 && (s[n - 1] == ' ' || s[n - 1] == '\t' || s[n - 1] == '\r' || s[n - 1] == '\n')) {
@@ -9,6 +17,9 @@ static void rtrim(char *s) {
     }
 }
 
+/**
+ * @brief Finds prop type index by name.
+ */
 int prop_type_index_by_name(const PropTypeTable *t, const char *name) {
     for (int i = 0; i < t->count; i++) {
         if (strcmp(t->types[i].name, name) == 0)
@@ -17,6 +28,9 @@ int prop_type_index_by_name(const PropTypeTable *t, const char *name) {
     return -1;
 }
 
+/**
+ * @brief Loads prop types from configuration file.
+ */
 int prop_types_load(PropTypeTable *t, const char *path) {
     FILE *f = fopen(path, "r");
     if (!f)

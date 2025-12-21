@@ -1,7 +1,15 @@
+/**
+ * @file fish_types.c
+ * @brief Implementation of fish type loading and management.
+ */
+
 #include "game/fish_types.h"
 #include <stdio.h>
 #include <string.h>
 
+/**
+ * @brief Removes trailing whitespace from a string.
+ */
 static void rtrim(char *s) {
     size_t n = strlen(s);
     while (n > 0 && (s[n - 1] == ' ' || s[n - 1] == '\t' || s[n - 1] == '\r' || s[n - 1] == '\n')) {
@@ -9,6 +17,9 @@ static void rtrim(char *s) {
     }
 }
 
+/**
+ * @brief Finds fish type index by name.
+ */
 int fish_type_index_by_name(const FishTypeTable *t, const char *name) {
     for (int i = 0; i < t->count; i++) {
         if (strcmp(t->types[i].name, name) == 0)
@@ -17,6 +28,9 @@ int fish_type_index_by_name(const FishTypeTable *t, const char *name) {
     return -1;
 }
 
+/**
+ * @brief Loads fish types from configuration file.
+ */
 int fish_types_load(FishTypeTable *t, const char *path) {
     FILE *f = fopen(path, "r");
     if (!f)

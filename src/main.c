@@ -1,3 +1,8 @@
+/**
+ * @file main.c
+ * @brief Main entry point for the aquarium ECS simulation.
+ */
+
 #include "game/init.h"
 #include "raylib.h"
 #include "systems/animation_system.h"
@@ -5,6 +10,9 @@
 #include "systems/movement_system.h"
 #include "systems/render_system.h"
 
+/**
+ * @brief Main application entry point.
+ */
 int main(void) {
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(1280, 800, "Aquarium");

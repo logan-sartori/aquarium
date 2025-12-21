@@ -1,6 +1,14 @@
+/**
+ * @file scene.c
+ * @brief Implementation of aquarium scene management.
+ */
+
 #include "game/scene.h"
 #include <string.h>
 
+/**
+ * @brief Initializes scene with default aquarium layout.
+ */
 void scene_init_default(Scene *s) {
     memset(s, 0, sizeof(Scene));
 
@@ -16,6 +24,9 @@ void scene_init_default(Scene *s) {
     s->fog_color = (Color){80, 120, 180, 255};
 }
 
+/**
+ * @brief Renders the scene environment.
+ */
 void scene_render(const Scene *s, Assets *assets) {
     Model *ground = assets_get_model(assets, s->ground_model_id);
     if (ground)

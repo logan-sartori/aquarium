@@ -1,6 +1,14 @@
+/**
+ * @file lighting_system.c
+ * @brief Implementation of dynamic lighting system.
+ */
+
 #include "systems/lighting_system.h"
 #include "raymath.h"
 
+/**
+ * @brief Initializes the lighting system with default values.
+ */
 void lighting_init(Lighting *l) {
     l->shader = LoadShader("assets/shaders/lighting.vs", "assets/shaders/lighting.fs");
 
@@ -28,6 +36,9 @@ void lighting_init(Lighting *l) {
     l->ambient = 0.25f;
 }
 
+/**
+ * @brief Applies lighting settings to the active shader.
+ */
 void lighting_apply(const Lighting *l, Camera cam) {
     SetShaderValue(l->shader, l->view_pos_loc, &cam.position, SHADER_UNIFORM_VEC3);
 

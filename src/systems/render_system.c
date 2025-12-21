@@ -1,7 +1,17 @@
+/**
+ * @file render_system.c
+ * @brief Implementation of 3D rendering system.
+ */
+
 #include "systems/render_system.h"
 #include "game/scene.h"
 #include <raylib.h>
+#include <rlgl.h>
+#include "raymath.h"
 
+/**
+ * @brief Renders all visible entities in the world.
+ */
 void render_system(World *w, FrameContext ctx) {
     BeginMode3D(ctx.camera);
 
@@ -15,6 +25,7 @@ void render_system(World *w, FrameContext ctx) {
         int id = w->models.dense[i];
 
         Position *p = PositionSet_try_get(&w->positions, id);
+        Rotation *r = RotationSet_try_get(&w->rotations, id);
         // TODO get age from age ecs system for scale
 
         RenderModel *rm = &w->models.data[i];
@@ -26,7 +37,20 @@ void render_system(World *w, FrameContext ctx) {
         if (!m)
             continue;
 
-        DrawModel(*m, p->pos, rm->scale != 0 ? rm->scale : 1.0f, WHITE);
+        float scale = rm->scale != 0 ? rm->scale : 1.0f;
+        if (r) {
+            // Disable backface culling for fish to prevent fins disappearing
+            rlDisableBackfaceCulling();
+            // Use quaternion for combined yaw and pitch rotation
+            Quaternion q = QuaternionFromEuler(r->pitch, r->yaw, 0.0f);
+            Vector3 axis;
+            float angle;
+            QuaternionToAxisAngle(q, &axis, &angle);
+            DrawModelEx(*m, p->pos, axis, angle * RAD2DEG, (Vector3){scale, scale, scale}, WHITE);
+            rlEnableBackfaceCulling();
+        } else {
+            DrawModel(*m, p->pos, scale, WHITE);
+        }
     }
 
     EndMode3D();

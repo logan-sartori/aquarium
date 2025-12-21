@@ -1,6 +1,14 @@
+/**
+ * @file spawn.c
+ * @brief Low-level entity spawning functions.
+ */
+
 #include "game/spawn.h"
 #include "core/assets.h"
 
+/**
+ * @brief Spawns a fish entity at the specified position.
+ */
 Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, Vector3 pos) {
     Entity e = world_new_entity(w);
     if (e == INVALID_ENTITY)
@@ -13,20 +21,28 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
 
     PositionSet_add(&w->positions, id, (Position){pos});
     VelocitySet_add(&w->velocities, id, (Velocity){(Vector3){0, 0, 0}});
-    FishSet_add(&w->fish, id, (Fish){type_id});
+    RotationSet_add(&w->rotations, id, (Rotation){0.0f, 0.0f});
+    FishSet_add(&w->fish, id, (Fish){type_id, FISH_IDLE, 0.0f, (Vector3){0, 0, 1}});
     AnimationSet_add(&w->animations, id, (AnimationData){0, 0.0f});
 
     int model_id = gc->fish_types.types[type_id].model_id;
     if (model_id < 0 || !assets_get_model(assets, model_id)) {
-        TraceLog(LOG_ERROR, "Failed to spawn fish: invalid or unloaded model for type '%s'", gc->fish_types.types[type_id].name);
+        TraceLog(LOG_ERROR, "Failed to spawn fish: invalid or unloaded model for type '%s'",
+                  gc->fish_types.types[type_id].name);
         return INVALID_ENTITY;
     }
+
+    TraceLog(LOG_INFO, "Spawning fish type '%s' at position (%.2f, %.2f, %.2f)",
+             gc->fish_types.types[type_id].name, pos.x, pos.y, pos.z);
     RenderModel rm = {.model_id = model_id, .scale = gc->fish_types.types[type_id].scale};
     ModelSet_add(&w->models, id, rm);
 
     return e;
 }
 
+/**
+ * @brief Spawns a prop entity at the specified position.
+ */
 Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type_id, Vector3 pos) {
     Entity e = world_new_entity(w);
     if (e == INVALID_ENTITY)
@@ -41,7 +57,8 @@ Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type
 
     int model_id = gc->prop_types.types[prop_type_id].model_id;
     if (model_id < 0 || !assets_get_model(assets, model_id)) {
-        TraceLog(LOG_ERROR, "Failed to spawn prop: invalid or unloaded model for type '%s'", gc->prop_types.types[prop_type_id].name);
+        TraceLog(LOG_ERROR, "Failed to spawn prop: invalid or unloaded model for type '%s'",
+                 gc->prop_types.types[prop_type_id].name);
         return INVALID_ENTITY;
     }
     ModelSet_add(&w->models, id, (RenderModel){.model_id = model_id, .scale = 1.0f});
