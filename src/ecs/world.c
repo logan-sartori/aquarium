@@ -9,6 +9,8 @@ void world_init(World *w) {
 
     PositionSet_init(&w->positions);
     ModelSet_init(&w->models);
+    VelocitySet_init(&w->velocities);
+    FishSet_init(&w->fish);
 }
 
 Entity world_new_entity(World *w) {

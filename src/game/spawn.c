@@ -12,6 +12,8 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
     int id = (int)entity_index(e);
 
     PositionSet_add(&w->positions, id, (Position){pos});
+    VelocitySet_add(&w->velocities, id, (Velocity){(Vector3){0, 0, 0}});
+    FishSet_add(&w->fish, id, (Fish){type_id});
 
     int model_id = gc->fish_types.types[type_id].model_id;
     if (model_id < 0 || !assets_get_model(assets, model_id)) {

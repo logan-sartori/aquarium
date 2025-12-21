@@ -1,5 +1,7 @@
 #include "game/init.h"
 #include "raylib.h"
+#include "systems/behavior_system.h"
+#include "systems/movement_system.h"
 #include "systems/render_system.h"
 
 int main(void) {
@@ -25,6 +27,9 @@ int main(void) {
     };
 
     while (!WindowShouldClose()) {
+        behavior_system(&gs.world, &gs.game_context);
+        movement_system(&gs.world);
+
         BeginDrawing();
         ClearBackground(BLACK);
 
