@@ -73,7 +73,7 @@ int main(void) {
         }
 
         BeginDrawing();
-        ClearBackground(BLACK);
+        ClearBackground((Color){0x48, 0x4a, 0x77});
 
         render_system(&gs.world, ctx);
 
