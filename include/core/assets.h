@@ -11,6 +11,7 @@ typedef struct {
     char  paths[MAX_MODELS][128];
     int   count;
 
+    Shader render_shader;
     bool  initialized;
 } Assets;
 

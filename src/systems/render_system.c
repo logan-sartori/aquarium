@@ -1,7 +1,12 @@
 #include "systems/render_system.h"
+#include <raylib.h>
 
 void render_system(World *w, FrameContext ctx) {
     BeginMode3D(ctx.camera);
+
+    if (ctx.lighting) {
+        lighting_apply(ctx.lighting, ctx.camera);
+    }
 
     for (int i = 0; i < w->models.dense_count; i++) {
         int id = w->models.dense[i];

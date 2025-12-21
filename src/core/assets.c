@@ -56,6 +56,10 @@ int assets_register_model(Assets *a, const char *path) {
     }
     a->models[id] = LoadModel(path);
 
+    for (int i = 0; i < a->models[id].materialCount; i++) {
+        a->models[id].materials[i].shader = a->render_shader;
+    }
+
     // raylib doesn’t give a super consistent “invalid model” signal across versions.
     // We at least mark it loaded and you’ll visually notice if the path is wrong.
     // If you want stronger checking later, we can add file-exists checks.
@@ -80,7 +84,7 @@ void assets_register_fish_types(Assets *a, FishTypeTable *fish_types) {
         fish_types->types[i].model_id = id;
 
         if (id < 0) {
-            TraceLog(LOG_ERROR, "Failed to register model for fish type '%s' path '%s'\n",
+            TraceLog(LOG_ERROR, "Failed to register model for fish type '%s' path '%s'",
                      fish_types->types[i].name, fish_types->types[i].model_path);
         }
     }
@@ -92,7 +96,7 @@ void assets_register_prop_types(Assets *a, PropTypeTable *prop_types) {
         prop_types->types[i].model_id = id;
 
         if (id < 0) {
-            TraceLog(LOG_ERROR, "Failed to register prop model '%s' path '%s'\n",
+            TraceLog(LOG_ERROR, "Failed to register prop model '%s' path '%s'",
                      prop_types->types[i].name, prop_types->types[i].model_path);
         }
     }
