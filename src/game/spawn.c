@@ -64,7 +64,9 @@ Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type
                  gc->prop_types.types[prop_type_id].name);
         return INVALID_ENTITY;
     }
-    ModelSet_add(&w->models, id, (RenderModel){.model_id = model_id, .scale = 1.0f});
+    ModelSet_add(
+        &w->models, id,
+        (RenderModel){.model_id = model_id, .scale = gc->prop_types.types[prop_type_id].scale});
 
     return e;
 }
@@ -75,5 +77,10 @@ void spawn_entities(World *w, const GameContext *gc, Assets *assets) {
     if (clownfish_type >= 0) {
         spawn_fish(w, gc, assets, clownfish_type, (Vector3){-5, 5, 0});
         spawn_fish(w, gc, assets, clownfish_type, (Vector3){5, 5, 0});
+    }
+
+    int sand_type = prop_type_index_by_name(&gc->prop_types, "sand_floor");
+    if (sand_type >= 0) {
+        spawn_prop(w, gc, assets, sand_type, (Vector3){0, 0, 0});
     }
 }

@@ -5,6 +5,7 @@ typedef struct {
     char name[32];        // display name of the prop type
     char model_path[128]; // path to the 3D model file
     int model_id;         // loaded model identifier
+    float scale;          // scale factor for rendering
 } PropType;
 
 typedef struct {

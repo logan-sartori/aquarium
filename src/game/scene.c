@@ -8,13 +8,6 @@ void scene_init_default(Scene *s) {
     s->width = 50.0f;
     s->depth = 25.0f;
     s->height = 20.0f;
-
-    s->ground_model_id = -1;
-    s->ground_pos = (Vector3){0, 0, 0};
-
-    s->water_top = (Color){90, 150, 220, 255};
-    s->water_bottom = (Color){20, 40, 90, 255};
-    s->fog_color = (Color){80, 120, 180, 255};
 }
 
 void scene_render(const Scene *s, Assets *assets) {
@@ -97,8 +90,4 @@ void scene_render(const Scene *s, Assets *assets) {
 
     rlEnd();
     rlEnableBackfaceCulling();
-
-    Model *ground = assets_get_model(assets, s->ground_model_id);
-    if (ground)
-        DrawModel(*ground, s->ground_pos, .5f, WHITE);
 }

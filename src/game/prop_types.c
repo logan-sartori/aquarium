@@ -34,9 +34,10 @@ int prop_types_load(PropTypeTable *t, const char *path) {
         PropType pt = {0};
         char name[32] = {0};
         char model[128] = {0};
+        float scale = 1.0f;
 
-        int n = sscanf(line, " %31[^,], %127[^,\n]", name, model);
-        if (n != 2)
+        int n = sscanf(line, " %31[^,], %127[^,], %f", name, model, &scale);
+        if (n < 2)
             continue;
 
         rtrim(name);
@@ -45,6 +46,7 @@ int prop_types_load(PropTypeTable *t, const char *path) {
         strncpy(pt.name, name, sizeof(pt.name) - 1);
         strncpy(pt.model_path, model, sizeof(pt.model_path) - 1);
         pt.model_id = -1;
+        pt.scale = scale;
 
         t->types[t->count++] = pt;
     }

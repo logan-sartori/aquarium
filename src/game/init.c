@@ -9,6 +9,7 @@ void init_game(GameState *gs) {
     assets_set_render_shader(&gs->assets, gs->lighting.shader);
 
     assets_register_fish_types(&gs->assets, &gs->game_context.fish_types);
+    assets_register_prop_types(&gs->assets, &gs->game_context.prop_types);
 
     scene_init_default(&gs->scene);
 
