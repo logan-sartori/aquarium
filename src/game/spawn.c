@@ -40,7 +40,7 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
         return INVALID_ENTITY;
     }
 
-    FishSet_add(&w->fish, id, (Fish){type_id, FISH_IDLE, 0.0f, (Vector3){0, 0, 1}, true, 0.0f});
+    FishSet_add(&w->fish, id, (Fish){type_id, FISH_IDLE, 0.0f, (Vector3){0, 0, 1}});
 
     // Randomize animation start time to prevent synchronization
     float initial_time = 0.0f;

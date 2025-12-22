@@ -13,6 +13,7 @@
  */
 
 #include "systems/movement_system.h"
+#include "core/constants.h"
 #include "raylib.h"
 #include "raymath.h"
 #include <string.h> // for memset
@@ -39,7 +40,7 @@ typedef struct {
  * @param grid Pointer to the collision grid to populate.
  * @param w Pointer to the ECS world.
  */
-static void populate_collision_grid(CollisionGrid *grid, const World *w) {
+static void populate_collision_grid(CollisionGrid *grid, World *w) {
     memset(grid, 0, sizeof(CollisionGrid));
     for (int i = 0; i < w->positions.dense_count; i++) {
         int id = w->positions.dense[i];
@@ -67,7 +68,7 @@ static void populate_collision_grid(CollisionGrid *grid, const World *w) {
  * @param cz Z index of the cell.
  * @param w Pointer to the ECS world.
  */
-static void resolve_cell_collisions(const CollisionGrid *grid, int cx, int cy, int cz, World *w) {
+static void resolve_cell_collisions(CollisionGrid *grid, int cx, int cy, int cz, World *w) {
     GridCell *cell = &grid->cells[cx][cy][cz];
     for (int i = 0; i < cell->count; i++) {
         int id1 = cell->entities[i];
@@ -98,7 +99,7 @@ static void resolve_cell_collisions(const CollisionGrid *grid, int cx, int cy, i
  * @param cz Z index of the current cell.
  * @param w Pointer to the ECS world.
  */
-static void resolve_adjacent_collisions(const CollisionGrid *grid, int cx, int cy, int cz, World *w) {
+static void resolve_adjacent_collisions(CollisionGrid *grid, int cx, int cy, int cz, World *w) {
     GridCell *cell = &grid->cells[cx][cy][cz];
     for (int dx = -1; dx <= 1; dx++) {
         for (int dy = -1; dy <= 1; dy++) {

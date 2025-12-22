@@ -2,8 +2,7 @@
  * @file behavior_system.h
  * @brief AI behavior system for fish entities.
  *
- * Implements fish behavior patterns including wandering, following,
- * and responding to environmental stimuli.
+ * Implements simple fish behavior with idle hovering and swimming with basic avoidance.
  */
 
 #pragma once

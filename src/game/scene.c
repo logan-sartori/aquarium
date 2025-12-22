@@ -17,8 +17,8 @@ void scene_init_default(Scene *s) {
     s->depth = 25.0f;
     s->height = 20.0f;
 
+    s->ground_model_id = -1; // Invalid model ID
     s->ground_pos = (Vector3){0, 0, 0};
-    s->back_wall_pos = (Vector3){0, 10, -20};
 
     s->water_top = (Color){90, 150, 220, 255};
     s->water_bottom = (Color){20, 40, 90, 255};

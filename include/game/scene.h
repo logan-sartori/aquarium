@@ -22,9 +22,6 @@ typedef struct {
     int ground_model_id;
     Vector3 ground_pos;
 
-    int back_wall_model_id;
-    Vector3 back_wall_pos;
-
     Color water_top;
     Color water_bottom;
     Color fog_color; /**< Fog color for atmosphere */

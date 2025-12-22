@@ -14,8 +14,6 @@
 #include "ecs/components.h"
 #include "ecs/entity.h"
 #include "ecs/sparse_set.h"
-#include "game/fish_types.h"
-#include "game/prop_types.h"
 
 // Declare sparse sets for each component type
 DECLARE_SPARSE_SET(Position, PositionSet, MAX_ENTITIES)

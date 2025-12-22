@@ -51,8 +51,8 @@ void render_system(World *w, FrameContext ctx) {
         if (r) {
             // Disable backface culling for fish to prevent fins disappearing
             rlDisableBackfaceCulling();
-            // Use quaternion for yaw rotation (around y-axis)
-            Quaternion q = QuaternionFromEuler(r->pitch, r->yaw, 0.0f);
+            // Use quaternion for yaw and roll rotation
+            Quaternion q = QuaternionFromEuler(0.0f, r->yaw, r->pitch);
             Vector3 axis;
             float angle;
             QuaternionToAxisAngle(q, &axis, &angle);
