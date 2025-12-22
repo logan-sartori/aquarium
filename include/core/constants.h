@@ -18,8 +18,8 @@
 #define MAX_MODELS 32     /**< Maximum number of loaded 3D models */
 
 // Configuration file paths
-#define FISH_TYPES_PATH "assets/fish_types.cfg" /**< Path to fish type configuration file */
-#define PROP_TYPES_PATH "assets/prop_types.cfg" /**< Path to prop type configuration file */
+#define FISH_TYPES_PATH "assets/config/fish_types.cfg" /**< Path to fish type configuration file */
+#define PROP_TYPES_PATH "assets/config/prop_types.cfg" /**< Path to prop type configuration file */
 
 // =============================================================================
 // BEHAVIOR SYSTEM CONSTANTS

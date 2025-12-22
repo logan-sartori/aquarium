@@ -90,3 +90,20 @@ Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type
 
     return e;
 }
+
+void spawn_entities(World *w, const GameContext *gc, Assets *assets) {
+    // Spawn entities directly
+    int clownfish_type = fish_type_index_by_name(&gc->fish_types, "clownfish");
+    if (clownfish_type >= 0) {
+        spawn_fish(w, gc, assets, clownfish_type, (Vector3){-5, 5, 0});
+        spawn_fish(w, gc, assets, clownfish_type, (Vector3){5, 5, 0});
+    }
+
+    // int rock_type = prop_type_index_by_name(&gc->prop_types, "rock_small");
+    // if (rock_type >= 0) {
+    //     spawn_prop(w, gc, assets, rock_type, (Vector3){-5, 2.5f, 3});
+    //     spawn_prop(w, gc, assets, rock_type, (Vector3){-5.5, 2.5f, 3});
+    //     spawn_prop(w, gc, assets, rock_type, (Vector3){-5.5, 2.5f, 5});
+    //     spawn_prop(w, gc, assets, rock_type, (Vector3){-6, 3.0f, 4});
+    // }
+}

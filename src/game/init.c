@@ -7,7 +7,7 @@
  */
 
 #include "game/init.h"
-#include "game/spawn_manager.h"
+#include "game/spawn.h"
 
 /**
  * @brief Initializes all game subsystems.

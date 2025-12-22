@@ -75,8 +75,7 @@ int main(void) {
             DrawText(TextFormat("FPS: %d", GetFPS()), 20, 20, 20, WHITE);
             DrawText(TextFormat("Entities: %d", gs.world.positions.dense_count), 20, 40, 20, WHITE);
             DrawText(TextFormat("Fish: %d", gs.world.fish.dense_count), 20, 60, 20, WHITE);
-
-            DrawText(TextFormat("Models: %d", gs.world.models.dense_count), 20, 100, 20, WHITE);
+            DrawText(TextFormat("Models: %d", gs.world.models.dense_count), 20, 80, 20, WHITE);
             DrawText("Press F1 to hide stats", 20, 120, 16, GRAY);
         }
 

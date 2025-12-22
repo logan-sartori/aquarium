@@ -33,3 +33,11 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
  * @return New entity ID
  */
 Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type_id, Vector3 pos);
+
+/**
+ * @brief Spawns initial entities for the game world.
+ * @param w Pointer to ECS World
+ * @param gc Pointer to GameContext with type definitions
+ * @param assets Pointer to Assets system
+ */
+void spawn_entities(World *w, const GameContext *gc, Assets *assets);
