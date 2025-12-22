@@ -4,10 +4,10 @@
 #include "raymath.h"
 #include <raylib.h>
 #include <rlgl.h>
-#include <stdio.h>
 
-/// Renders transparent aquarium boundaries to provide visual cues for the tank limits,
-/// helping with development and debugging by showing where entities should be contained.
+/// Renders semi-transparent wireframe boundaries around the tank to visualize limits
+/// for development and debugging. Boundaries are drawn with low opacity to be subtle
+/// yet visible, aiding in understanding entity containment without obstructing the view.
 void render_aquarium_boundaries(Assets *assets) {
     (void)assets; // unused for now, but passed for future extensibility with boundary textures
 

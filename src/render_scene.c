@@ -1,10 +1,11 @@
-#include <stdio.h>
-#include "raylib.h"
 #include "game/game.h"
+#include "raylib.h"
 #include "systems/render_system.h"
+#include <stdio.h>
 
-/// Renders the entire scene, including PS1-style upscaling if enabled.
-/// This function encapsulates the rendering pipeline to reduce coupling in main.c.
+/// Manages the high-level rendering pipeline, including conditional PS1-style upscaling
+/// and debug overlays. This decouples rendering logic from main.c's input/simulation loop,
+/// allowing the rendering mode to be toggled without affecting core game logic.
 void render_scene(GameState *gs, FrameContext ctx, bool show_stats) {
     if (gs->ps1_effect_enabled) {
         // Render to low-resolution texture for PS1-style effect
@@ -19,7 +20,8 @@ void render_scene(GameState *gs, FrameContext ctx, bool show_stats) {
         BeginDrawing();
         ClearBackground(BACKGROUND_COLOR);
 
-        DrawTexturePro(gs->render_texture.texture, (Rectangle){0, 0, RENDER_TEXTURE_WIDTH, -RENDER_TEXTURE_HEIGHT},
+        DrawTexturePro(gs->render_texture.texture,
+                       (Rectangle){0, 0, RENDER_TEXTURE_WIDTH, -RENDER_TEXTURE_HEIGHT},
                        (Rectangle){0, 0, GetScreenWidth(), GetScreenHeight()}, (Vector2){0, 0}, 0,
                        WHITE);
     } else {
@@ -62,14 +64,20 @@ void render_scene(GameState *gs, FrameContext ctx, bool show_stats) {
     }
 
     if (show_stats) {
-        DrawRectangle(DEBUG_RECT_X, DEBUG_RECT_Y, DEBUG_RECT_WIDTH, DEBUG_RECT_HEIGHT, Fade(BLACK, 0.7f));
-        DrawText(TextFormat("FPS: %d", GetFPS()), DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y, 20, WHITE);
-        DrawText(TextFormat("Entities: %d", gs->world.positions.dense_count), DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y + DEBUG_TEXT_SPACING, 20, WHITE);
-        DrawText(TextFormat("Fish: %d", gs->world.fish.dense_count), DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y + 2 * DEBUG_TEXT_SPACING, 20, WHITE);
-        DrawText(TextFormat("Models: %d", gs->world.models.dense_count), DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y + 3 * DEBUG_TEXT_SPACING, 20, WHITE);
-        DrawText(TextFormat("PS1 Effect: %s", gs->ps1_effect_enabled ? "ON" : "OFF"), DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y + 4 * DEBUG_TEXT_SPACING,
-                 16, WHITE);
-        DrawText("Press F1 to hide debug, T to toggle PS1", DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y + 5 * DEBUG_TEXT_SPACING - 4, 16, GRAY);
+        DrawRectangle(DEBUG_RECT_X, DEBUG_RECT_Y, DEBUG_RECT_WIDTH, DEBUG_RECT_HEIGHT,
+                      Fade(BLACK, 0.7f));
+        DrawText(TextFormat("FPS: %d", GetFPS()), DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y, 20,
+                 WHITE);
+        DrawText(TextFormat("Entities: %d", gs->world.positions.dense_count), DEBUG_TEXT_START_X,
+                 DEBUG_TEXT_START_Y + DEBUG_TEXT_SPACING, 20, WHITE);
+        DrawText(TextFormat("Fish: %d", gs->world.fish.dense_count), DEBUG_TEXT_START_X,
+                 DEBUG_TEXT_START_Y + 2 * DEBUG_TEXT_SPACING, 20, WHITE);
+        DrawText(TextFormat("Models: %d", gs->world.models.dense_count), DEBUG_TEXT_START_X,
+                 DEBUG_TEXT_START_Y + 3 * DEBUG_TEXT_SPACING, 20, WHITE);
+        DrawText(TextFormat("PS1 Effect: %s", gs->ps1_effect_enabled ? "ON" : "OFF"),
+                 DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y + 4 * DEBUG_TEXT_SPACING, 16, WHITE);
+        DrawText("Press F1 to hide debug, T to toggle PS1", DEBUG_TEXT_START_X,
+                 DEBUG_TEXT_START_Y + 5 * DEBUG_TEXT_SPACING - 4, 16, GRAY);
     }
 
     EndDrawing();

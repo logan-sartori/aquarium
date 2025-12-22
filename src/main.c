@@ -42,7 +42,7 @@ int main(void) {
 
     // Hide cursor for immersive first-person camera control
     DisableCursor();
-    bool mouse_control = true;
+    bool mouse_control = false;
 
     GameState gs;
     init_game(&gs);

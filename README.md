@@ -1,4 +1,4 @@
-# Aquarium ECS Project Overview
+#Aquarium ECS Project Overview
 
 ## Introduction
 
@@ -20,8 +20,9 @@ The project uses ECS to separate data (components) from logic (systems). Entitie
 - **ECS**: Entity management, component storage (sparse sets), and system updates.
 - **Game**: Game initialization, spawning, entity types (fish and props).
 - **Systems**: Update loops for movement, behavior, animation, rendering, lighting.
+- **Render Scene**: High-level rendering pipeline management (effects, composition, debug overlays).
 - **Core**: Assets management, constants.
-- **Main**: Entry point, input handling, rendering loop.
+- **Main**: Entry point, input handling, simulation loop.
 
 ### File Structure
 ```
@@ -38,6 +39,7 @@ include/
 │   ├── game.h            # Game initialization and spawning
 │   ├── game_context.h    # Game configuration tables
 │   └── types.h           # Fish and prop type definitions
+├── render_scene.h        # Rendering pipeline management
 └── systems/
     ├── animation_system.h
     ├── behavior_system.h
@@ -54,6 +56,7 @@ src/
 │   ├── game.c
 │   ├── game_context.c
 │   └── types.c
+├── render_scene.c        # Rendering pipeline implementation
 ├── systems/
 │   ├── animation_system.c
 │   ├── behavior_system.c
@@ -111,11 +114,20 @@ Advances model animations based on time.
 - Loop animations as needed.
 
 ### Render System
-Draws the scene using Raylib.
+Renders the ECS world to the current render target using Raylib.
 
 - Camera setup (perspective, positioned above tank).
-- Render models with transforms (pos, rot, scale).
+- Render 3D models with transforms (pos, rot, scale).
+- Draw transparent wireframe boundaries for development.
 - Lighting applied via shaders.
+- Optional debug elements (hitboxes, state lines).
+
+### Render Scene
+Manages the high-level rendering pipeline and effects.
+
+- Conditionally renders to low-res texture for PS1-style upscaling or directly to screen.
+- Composites final image (texture drawing with upscaling).
+- Handles 2D debug overlays (stats, entity labels).
 
 ### Lighting System
 Prepares lighting data (currently basic, can be extended).
@@ -129,19 +141,23 @@ Prepares lighting data (currently basic, can be extended).
 
 ### Commands
 ```bash
-# Setup
+#Setup
 ./build.sh  # Configures CMake
 
-# Build
+#Build
 cd build && make
 
-# Run
+#Run
 cd build && ./aquarium
 ```
 
 ### Controls
-- **F1**: Toggle stats overlay (FPS, entity counts).
-- **Mouse**: (Removed) Previously added food; now no click actions.
+- **WASD**: Move camera.
+- **Mouse**: Look around (hold M to toggle mouse control).
+- **R**: Reset camera to initial position.
+- **M**: Toggle mouse control mode.
+- **T**: Toggle PS1-style upscaling effect (low-res pixelated rendering).
+- **F1**: Toggle debug overlay (FPS, entity counts, effect status).
 - **ESC**: Close window.
 
 ## Code Style
@@ -161,6 +177,6 @@ cd build && ./aquarium
 
 ## Current State
 
-Post-cleanup: Food system removed (no clicking to add food, no food entities). Props and ground loading commented out but code preserved. No automated tests. Project builds and runs; fish swim idly in tank with collision avoidance.
+Post-refactor: Rendering pipeline abstracted into `render_scene` for better decoupling. Magic numbers replaced with named constants. Tank boundaries semi-transparent for softer appearance. PS1-style effect toggle added for retro rendering. Code formatted and linted. No automated tests. Project builds and runs; fish swim autonomously in tank with collision avoidance and boundary enforcement.
 
-For extensions: Add props by uncommenting spawn code, implement feeding mechanics, or enhance AI with pathfinding.
+For extensions: Add props by uncommenting spawn code, implement feeding mechanics, enhance AI with pathfinding, or add more visual effects.
