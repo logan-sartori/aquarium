@@ -3,16 +3,16 @@
 #include "raylib.h"
 
 typedef struct {
-    float width;
-    float depth;
-    float height;
+    float width;  // aquarium width in units
+    float depth;  // aquarium depth in units
+    float height; // aquarium height in units
 
-    int ground_model_id;
-    Vector3 ground_pos;
+    int ground_model_id; // model ID for the ground/sand
+    Vector3 ground_pos;  // position of the ground model
 
-    Color water_top;
-    Color water_bottom;
-    Color fog_color;
+    Color water_top;    // color of water at the surface
+    Color water_bottom; // color of water at the bottom
+    Color fog_color;    // fog color for depth effect
 } Scene;
 
 void scene_init_default(Scene *s);

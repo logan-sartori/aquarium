@@ -3,21 +3,21 @@
 #include <stdint.h>
 
 typedef struct {
-    char name[32];
-    char model_path[128];
-    int model_id;
-    float scale;
-    int cost;
-    float speed;
-    float sell_value;
-    float grow_time;
-    float wander_time;
-    float wander_radius;
+    char name[32];        // display name of the fish type
+    char model_path[128]; // path to the 3D model file
+    int model_id;         // loaded model identifier
+    float scale;          // rendering scale factor
+    int cost;             // purchase cost in game currency
+    float speed;          // swimming speed in units per second
+    float sell_value;     // resale value
+    float grow_time;      // time to grow to full size
+    float wander_time;    // average time between direction changes
+    float wander_radius;  // radius of wandering area
 } FishType;
 
 typedef struct {
-    FishType types[MAX_FISH_TYPES];
-    int count;
+    FishType types[MAX_FISH_TYPES]; // array of fish type definitions
+    int count;                      // number of loaded fish types
 } FishTypeTable;
 
 int fish_types_load(FishTypeTable *t, const char *path);

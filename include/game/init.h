@@ -6,11 +6,11 @@
 #include "systems/lighting_system.h"
 
 typedef struct {
-    World world;
-    GameContext game_context;
-    Assets assets;
-    Lighting lighting;
-    Scene scene;
+    World world;              // ECS world containing all entities and components
+    GameContext game_context; // game configuration and type tables
+    Assets assets;            // loaded 3D models and textures
+    Lighting lighting;        // lighting configuration for rendering
+    Scene scene;              // aquarium scene parameters
 } GameState;
 
 void init_game(GameState *gs);
