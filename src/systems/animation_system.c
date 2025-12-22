@@ -1,5 +1,6 @@
 #include "systems/animation_system.h"
 #include "core/assets.h"
+#include "core/constants.h"
 #include <raylib.h>
 
 void animation_system(World *w, Assets *assets) {
@@ -18,6 +19,6 @@ void animation_system(World *w, Assets *assets) {
         ModelAnimation anim = animations[anim_data->anim_index];
         UpdateModelAnimation(*assets_get_model(assets, rm->model_id), anim,
                              anim_data->current_time);
-        anim_data->current_time += GetFrameTime() * 24.0f;
+        anim_data->current_time += GetFrameTime() * ANIMATION_FPS;
     }
 }

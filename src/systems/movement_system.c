@@ -4,41 +4,44 @@
 #include "raymath.h"
 #include <string.h>
 
-// Grid cell for spatial partitioning to hold up to 20 entities
+// Grid cell for spatial partitioning to enable efficient collision detection
+// by limiting checks to nearby entities only, preventing performance degradation in dense simulations.
 typedef struct {
-    int entities[20]; // array of entity IDs in this cell
+    int entities[GRID_CELL_CAPACITY]; // array of entity IDs in this cell
     int count;        // number of entities in this cell
 } GridCell;
 
-// Collision grid for efficient collision detection using spatial hashing
+// 3D spatial hash grid to accelerate collision detection from O(n²) complexity
+// by only checking entities in the same or adjacent grid cells.
 typedef struct {
     GridCell cells[GRID_X][GRID_Y][GRID_Z]; // 3D grid of cells
 } CollisionGrid;
 
-// Populate the collision grid with entities based on their positions
-// This spatial partitioning reduces collision checks from O(n^2) to O(n) by grouping nearby
-// entities
+// Groups entities into spatial grid cells to enable localized collision processing,
+// reducing computational complexity and maintaining real-time performance as entity count grows.
 static void populate_collision_grid(CollisionGrid *grid, World *w) {
-    memset(grid, 0, sizeof(CollisionGrid)); // clear the grid for fresh population
+    // Reset grid state for each frame to prevent stale data from affecting collision detection
+    memset(grid, 0, sizeof(CollisionGrid));
     for (int i = 0; i < w->positions.dense_count; i++) {
         int id = w->positions.dense[i];
         Position *p = &w->positions.data[i];
 
-        // Convert world coordinates to grid coordinates with offset for negative values
-        int cx = (int)((p->pos.x + 25.0f) / GRID_SIZE);
+        // Map world positions to grid indices, offsetting negative coordinates to ensure valid array access
+        int cx = (int)((p->pos.x + TANK_WIDTH/2) / GRID_SIZE);
         int cy = (int)(p->pos.y / GRID_SIZE);
-        int cz = (int)((p->pos.z + 12.5f) / GRID_SIZE);
+        int cz = (int)((p->pos.z + TANK_DEPTH/2) / GRID_SIZE);
         if (cx >= 0 && cx < GRID_X && cy >= 0 && cy < GRID_Y && cz >= 0 && cz < GRID_Z) {
             GridCell *cell = &grid->cells[cx][cy][cz];
-            if (cell->count < 20) { // limit entities per cell to prevent overflow
+            // Cap cell occupancy to prevent excessive computation in dense areas
+            if (cell->count < GRID_CELL_CAPACITY) {
                 cell->entities[cell->count++] = id;
             }
         }
     }
 }
 
-// Resolve collisions within a single grid cell by separating overlapping entities
-// Uses impulse-based resolution to prevent entities from occupying the same space
+// Prevents entities within the same grid cell from overlapping by applying separation forces,
+// maintaining realistic spacing and preventing visual artifacts in dense simulations.
 static void resolve_cell_collisions(CollisionGrid *grid, int cx, int cy, int cz, World *w) {
     GridCell *cell = &grid->cells[cx][cy][cz];
     for (int i = 0; i < cell->count; i++) {
@@ -46,7 +49,7 @@ static void resolve_cell_collisions(CollisionGrid *grid, int cx, int cy, int cz,
         Position *p1 = PositionSet_try_get(&w->positions, id1);
         if (!p1)
             continue;
-        for (int j = i + 1; j < cell->count; j++) { // check pairs to avoid double processing
+        for (int j = i + 1; j < cell->count; j++) { // Only check higher indices to avoid redundant pair evaluations
             int id2 = cell->entities[j];
             Position *p2 = PositionSet_try_get(&w->positions, id2);
             if (!p2)
@@ -66,8 +69,8 @@ static void resolve_cell_collisions(CollisionGrid *grid, int cx, int cy, int cz,
     }
 }
 
-// Resolve collisions between entities in adjacent cells to handle boundary crossings
-// Only checks cells in one direction to avoid duplicate checks across the grid
+// Handles collisions between entities across grid cell boundaries by checking adjacent cells,
+// ensuring no overlaps are missed while preventing duplicate collision resolution.
 static void resolve_adjacent_collisions(CollisionGrid *grid, int cx, int cy, int cz, World *w) {
     GridCell *cell = &grid->cells[cx][cy][cz];
     for (int dx = -1; dx <= 1; dx++) {
@@ -115,31 +118,34 @@ static void resolve_adjacent_collisions(CollisionGrid *grid, int cx, int cy, int
 
 // Update positions based on velocities and handle collisions
 // ECS system that processes all entities with velocity and position components
+/// Updates entity positions and resolves collisions to maintain realistic movement
+/// and prevent entities from overlapping or escaping the simulation bounds.
 void movement_system(World *w) {
-    float dt = GetFrameTime(); // get time delta for frame-rate independent movement
-    // Integrate velocity into position for all moving entities
+    // Use frame time for consistent physics regardless of frame rate
+    float dt = GetFrameTime();
+    // Apply velocity changes to positions for smooth, continuous movement
     for (int i = 0; i < w->velocities.dense_count; i++) {
         int id = w->velocities.dense[i];
         Position *pos = PositionSet_try_get(&w->positions, id);
         Velocity *vel = &w->velocities.data[i];
         if (pos) {
-            // Euler integration: position += velocity * time
+            // Integrate velocity over time for accurate position updates
             pos->pos.x += vel->vel.x * dt;
             pos->pos.y += vel->vel.y * dt;
             pos->pos.z += vel->vel.z * dt;
 
-            // Clamp positions to aquarium bounds to prevent entities from escaping
+            // Prevent entities from leaving the aquarium volume for contained simulation
             pos->pos.x = Clamp(pos->pos.x, -TANK_WIDTH / 2, TANK_WIDTH / 2);
             pos->pos.y = Clamp(pos->pos.y, 0.0f, TANK_HEIGHT);
             pos->pos.z = Clamp(pos->pos.z, -TANK_DEPTH / 2, TANK_DEPTH / 2);
         }
     }
 
-    // Use spatial partitioning for efficient collision detection
+    // Partition space to enable efficient collision detection in large simulations
     CollisionGrid grid;
     populate_collision_grid(&grid, w);
 
-    // Resolve collisions within and between adjacent grid cells
+    // Process all collision pairs to maintain entity separation and realistic spacing
     for (int cx = 0; cx < GRID_X; cx++) {
         for (int cy = 0; cy < GRID_Y; cy++) {
             for (int cz = 0; cz < GRID_Z; cz++) {
@@ -149,7 +155,7 @@ void movement_system(World *w) {
         }
     }
 
-    // Final clamping to ensure no entity is outside bounds after collision resolution
+    // Re-clamp positions after collision resolution to ensure containment
     for (int i = 0; i < w->positions.dense_count; i++) {
         Position *pos = &w->positions.data[i];
         pos->pos.x = Clamp(pos->pos.x, -TANK_WIDTH / 2, TANK_WIDTH / 2);

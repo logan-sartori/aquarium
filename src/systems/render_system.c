@@ -3,8 +3,10 @@
 #include <raylib.h>
 #include <rlgl.h>
 
+/// Renders transparent aquarium boundaries to provide visual cues for the tank limits,
+/// helping with development and debugging by showing where entities should be contained.
 void render_aquarium_boundaries(Assets *assets) {
-    (void)assets; // unused for now
+    (void)assets; // unused for now, but passed for future extensibility with boundary textures
 
     rlDisableBackfaceCulling();
 
@@ -86,15 +88,20 @@ void render_aquarium_boundaries(Assets *assets) {
     rlEnableBackfaceCulling();
 }
 
+/// Renders all visible entities using ECS data, prioritizing performance through distance culling
+/// to maintain frame rate in large simulations.
 void render_system(World *w, FrameContext ctx) {
     BeginMode3D(ctx.camera);
 
+    // Apply lighting effects to enhance visual realism and depth perception
     if (ctx.lighting) {
         lighting_apply(ctx.lighting, ctx.camera);
     }
 
+    // Draw boundaries first for depth layering and developer visibility
     render_aquarium_boundaries(ctx.assets);
 
+    // Render entities with distance-based culling to optimize performance
     for (int i = 0; i < w->models.dense_count; i++) {
         int id = w->models.dense[i];
 
@@ -103,20 +110,23 @@ void render_system(World *w, FrameContext ctx) {
 
         RenderModel *rm = &w->models.data[i];
 
+        // Skip entities without position data (invalid state)
         if (!p)
             continue;
 
+        // Cull distant entities to maintain performance in large worlds
         float dist = Vector3Distance(ctx.camera.position, p->pos);
-        if (dist > 60.0f)
+        if (dist > RENDER_DISTANCE_CULL)
             continue;
 
+        // Retrieve model asset, skip if unavailable (graceful degradation)
         Model *m = assets_get_model(ctx.assets, (int)rm->model_id);
         if (!m)
             continue;
 
         float scale = rm->scale != 0 ? rm->scale : 1.0f;
         if (r) {
-
+            // Handle rotated models by converting Euler angles to axis-angle for proper 3D orientation
             rlDisableBackfaceCulling();
 
             Quaternion q = QuaternionFromEuler(0.0f, r->yaw, r->pitch);
@@ -126,6 +136,7 @@ void render_system(World *w, FrameContext ctx) {
             DrawModelEx(*m, p->pos, axis, angle * RAD2DEG, (Vector3){scale, scale, scale}, WHITE);
             rlEnableBackfaceCulling();
         } else {
+            // Simple rendering for non-rotated entities (optimization)
             DrawModel(*m, p->pos, scale, WHITE);
         }
     }

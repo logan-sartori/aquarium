@@ -9,6 +9,8 @@ static void rtrim(char *s) {
     }
 }
 
+/// Looks up fish type by name to enable string-based configuration
+/// and make spawning code more readable and maintainable.
 int fish_type_index_by_name(const FishTypeTable *t, const char *name) {
     for (int i = 0; i < t->count; i++) {
         if (strcmp(t->types[i].name, name) == 0)
@@ -17,6 +19,8 @@ int fish_type_index_by_name(const FishTypeTable *t, const char *name) {
     return -1;
 }
 
+/// Loads fish type definitions from CSV file to enable data-driven configuration
+/// without hardcoding values, allowing easy modification and extension of fish behaviors.
 int fish_types_load(FishTypeTable *t, const char *path) {
     FILE *f = fopen(path, "r");
     if (!f)
@@ -55,6 +59,8 @@ int fish_types_load(FishTypeTable *t, const char *path) {
     return 1;
 }
 
+/// Finds prop type by name for consistent string-based prop spawning
+/// and configuration across the codebase.
 int prop_type_index_by_name(const PropTypeTable *t, const char *name) {
     for (int i = 0; i < t->count; i++) {
         if (strcmp(t->types[i].name, name) == 0)
@@ -63,6 +69,8 @@ int prop_type_index_by_name(const PropTypeTable *t, const char *name) {
     return -1;
 }
 
+/// Parses prop type configurations from external file to keep environmental
+/// objects configurable and separate from code, enabling easy scene customization.
 int prop_types_load(PropTypeTable *t, const char *path) {
     FILE *f = fopen(path, "r");
     if (!f)

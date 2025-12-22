@@ -2,29 +2,34 @@
 #include "core/constants.h"
 #include <string.h>
 
-// Initialize the ECS world with zeroed memory and component storage
-// Sets up sparse sets for all component types used in the simulation
+/// Sets up the ECS world structure to enable efficient component-based entity management,
+/// initializing all storage systems for the simulation's data requirements.
 void world_init(World *w) {
-    memset(w, 0, sizeof(*w)); // clear all world data
-    w->next_index = 1;        // start entity indices from 1 (0 is invalid)
+    // Zero out memory to ensure clean initial state and prevent undefined behavior
+    memset(w, 0, sizeof(*w));
+    // Reserve index 0 as invalid to catch uninitialized entity errors
+    w->next_index = 1;
 
-    // Initialize all component storage systems
+    // Prepare sparse sets for each component type to support the ECS data model
     PositionSet_init(&w->positions);
     ModelSet_init(&w->models);
     VelocitySet_init(&w->velocities);
     RotationSet_init(&w->rotations);
     FishSet_init(&w->fish);
-
     AnimationSet_init(&w->animations);
 }
 
-// Allocate a new entity with a unique index and generation counter
-// Returns INVALID_ENTITY if the maximum number of entities is reached
+/// Creates a new entity with generational indexing to safely reuse IDs
+/// after deletion, preventing stale references in long-running simulations.
 Entity world_new_entity(World *w) {
+    // Enforce entity limit to prevent memory exhaustion and maintain performance
     if (w->next_index >= MAX_ENTITIES)
-        return INVALID_ENTITY; // cannot create more entities
+        return INVALID_ENTITY;
 
-    u32 id = w->next_index++;                   // allocate next available index
-    w->alive[id] = true;                        // mark entity as alive
-    return make_entity(id, w->generations[id]); // create entity with current generation
+    // Assign next available ID and increment counter for future allocations
+    u32 id = w->next_index++;
+    // Track entity liveness for validation and cleanup
+    w->alive[id] = true;
+    // Include generation in entity handle to detect use-after-free
+    return make_entity(id, w->generations[id]);
 }

@@ -22,8 +22,6 @@
 
 #define GENERAL_SEPARATION_WEIGHT 1.0f
 
-#define PITCH_LIMIT (PI / 12.0f)
-
 #define SEPARATION_DISTANCE 5.0f
 
 #define RANDOM_DIRECTION_SPREAD 2.0f
@@ -45,6 +43,26 @@
 #define GRID_Y 4
 
 #define GRID_Z 5
+
+#define WINDOW_WIDTH 1280
+#define WINDOW_HEIGHT 800
+#define TARGET_FPS 165
+
+#define CAMERA_INITIAL_Y 12.0f
+#define CAMERA_INITIAL_Z 30.0f
+#define CAMERA_TARGET_Y 8.0f
+#define CAMERA_FOV 45.0f
+#define CAMERA_SPEED 20.0f
+#define MOUSE_SENSITIVITY 0.005f
+#define PITCH_LIMIT (PI * 0.45f)
+
+#define RENDER_DISTANCE_CULL 60.0f
+#define GRID_CELL_CAPACITY 20
+
+#define BOUNDS_INNER_MARGIN 2.0f
+#define BOUNDS_FORCE_SCALE 0.3f
+#define TURN_RATE 0.1f
+#define ANIMATION_FPS 24.0f
 
 typedef uint8_t u8;
 typedef uint16_t u16;

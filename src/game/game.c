@@ -2,6 +2,8 @@
 #include "core/assets.h"
 #include <stdlib.h>
 
+/// Spawns a fish entity with all necessary ECS components to enable autonomous behavior
+/// and rendering in the simulation, ensuring type-specific properties are properly initialized.
 Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, Vector3 pos) {
     Entity e = world_new_entity(w);
     if (e == INVALID_ENTITY)
@@ -46,6 +48,8 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
     return e;
 }
 
+/// Spawns a prop entity with minimal ECS components for static rendering,
+/// keeping props lightweight since they don't require behavior or physics simulation.
 Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type_id, Vector3 pos) {
     Entity e = world_new_entity(w);
     if (e == INVALID_ENTITY)
@@ -71,29 +75,41 @@ Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type
     return e;
 }
 
+/// Creates initial entities for the simulation to provide a starting population
+/// for observing emergent behaviors and ensuring the world isn't empty on startup.
 void spawn_entities(World *w, const GameContext *gc, Assets *assets) {
-
+    // Spawn fish to demonstrate autonomous movement and interaction
     int clownfish_type = fish_type_index_by_name(&gc->fish_types, "clownfish");
     if (clownfish_type >= 0) {
         spawn_fish(w, gc, assets, clownfish_type, (Vector3){-5, 5, 0});
         spawn_fish(w, gc, assets, clownfish_type, (Vector3){5, 5, 0});
     }
 
+    // Spawn ground prop to provide environmental context and visual reference
     int sand_type = prop_type_index_by_name(&gc->prop_types, "sand_floor");
     if (sand_type >= 0) {
         spawn_prop(w, gc, assets, sand_type, (Vector3){0, 0, 0});
     }
 }
 
+/// Initializes the entire game state in dependency order to ensure assets are loaded
+/// before entities are spawned and systems can operate correctly.
 void init_game(GameState *gs) {
+    // Initialize core ECS world first for entity management
     world_init(&gs->world);
+    // Load configuration data before assets to know what to load
     game_context_init(&gs->game_context);
+    // Set up asset management system
     assets_init(&gs->assets);
+    // Initialize lighting for visual rendering
     lighting_init(&gs->lighting);
+    // Connect lighting shader to assets for proper rendering pipeline
     assets_set_render_shader(&gs->assets, gs->lighting.shader);
 
+    // Register models for all configured entity types to enable rendering
     assets_register_fish_types(&gs->assets, &gs->game_context.fish_types);
     assets_register_prop_types(&gs->assets, &gs->game_context.prop_types);
 
+    // Create initial entities to populate the simulation world
     spawn_entities(&gs->world, &gs->game_context, &gs->assets);
 }

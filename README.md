@@ -18,13 +18,53 @@ The project uses ECS to separate data (components) from logic (systems). Entitie
 
 ### Core Modules
 - **ECS**: Entity management, component storage (sparse sets), and system updates.
-- **Game**: Game context, spawning, fish/prop types.
+- **Game**: Game initialization, spawning, entity types (fish and props).
 - **Systems**: Update loops for movement, behavior, animation, rendering, lighting.
 - **Core**: Assets management, constants.
 - **Main**: Entry point, input handling, rendering loop.
 
+### File Structure
+```
+include/
+├── core/
+│   ├── assets.h          # Asset management
+│   └── constants.h       # Global constants
+├── ecs/
+│   ├── components.h      # ECS component definitions
+│   ├── entity.h          # Entity ID utilities
+│   ├── sparse_set.h      # Sparse set implementation
+│   └── world.h           # ECS world management
+├── game/
+│   ├── game.h            # Game initialization and spawning
+│   ├── game_context.h    # Game configuration tables
+│   └── types.h           # Fish and prop type definitions
+└── systems/
+    ├── animation_system.h
+    ├── behavior_system.h
+    ├── lighting_system.h
+    ├── movement_system.h
+    └── render_system.h
+
+src/
+├── core/
+│   └── assets.c
+├── ecs/
+│   └── world.c
+├── game/
+│   ├── game.c
+│   ├── game_context.c
+│   └── types.c
+├── systems/
+│   ├── animation_system.c
+│   ├── behavior_system.c
+│   ├── lighting_system.c
+│   ├── movement_system.c
+│   └── render_system.c
+└── main.c
+```
+
 ### Data Flow
-1. Initialization: Load assets, fish types, set up ECS world and game state.
+1. Initialization: Load assets, entity types, set up ECS world and game state.
 2. Main Loop: Update systems (animation → behavior → movement), handle input, render.
 3. Rendering: Use Raylib to draw 3D models with lighting.
 
@@ -48,7 +88,7 @@ Handles physics: velocity integration, collision resolution, boundary clamping.
 
 **Math Overview**:
 - **Integration**: `pos += vel * dt` (dt = frame time).
-- **Boundaries**: Clamp pos to tank limits (-25 to 25 x, 0 to 20 y, -12.5 to 12.5 z).
+- **Boundaries**: Clamp pos to tank limits using defined constants (TANK_WIDTH/2, TANK_HEIGHT, TANK_DEPTH/2).
 - **Collisions**: Spatial grid (GRID_X/Y/Z cells) for O(n) checks.
   - Populate grid with entities having Position.
   - Resolve within cells and adjacent cells using sphere overlap.
@@ -117,8 +157,7 @@ cd build && ./aquarium
 
 - **Models**: GLB files (e.g., `clownfish.glb`) in `assets/`.
 - **Shaders**: Lighting GLSL in `assets/shaders/`.
-- **Configs**: `fish_types.cfg` (CSV: name, model_path, cost, speed, sell_value, grow_time, wander_time, wander_radius, scale).
-- **Props**: `prop_types.cfg` (similar, but spawning disabled).
+- **Configs**: `fish_types.cfg` (CSV: name, model_path, cost, speed, sell_value, grow_time, wander_time, wander_radius, scale), `prop_types.cfg` (name, model_path, scale).
 
 ## Current State
 

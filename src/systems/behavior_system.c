@@ -1,4 +1,5 @@
 #include "systems/behavior_system.h"
+#include "core/constants.h"
 #include "raymath.h"
 #include <math.h>
 #include <stdlib.h>
@@ -110,21 +111,21 @@ void behavior_system(World *w, const GameContext *gc) {
 
             // Calculate boundary avoidance force to keep fish within aquarium
             Vector3 bounds_force = {0};
-            if (p->pos.x < -20.0f)
+            if (p->pos.x < -(TANK_WIDTH/2 - BOUNDS_INNER_MARGIN))
                 bounds_force.x = 1.0f; // push right
-            else if (p->pos.x > 20.0f)
+            else if (p->pos.x > (TANK_WIDTH/2 - BOUNDS_INNER_MARGIN))
                 bounds_force.x = -1.0f; // push left
-            if (p->pos.z < -10.0f)
+            if (p->pos.z < -(TANK_DEPTH/2 - BOUNDS_INNER_MARGIN))
                 bounds_force.z = 1.0f; // push forward
-            else if (p->pos.z > 10.0f)
+            else if (p->pos.z > (TANK_DEPTH/2 - BOUNDS_INNER_MARGIN))
                 bounds_force.z = -1.0f; // push back
-            if (p->pos.y < 2.0f)
+            if (p->pos.y < BOUNDS_INNER_MARGIN)
                 bounds_force.y = 1.0f; // push up
-            else if (p->pos.y > 18.0f)
+            else if (p->pos.y > (TANK_HEIGHT - BOUNDS_INNER_MARGIN))
                 bounds_force.y = -1.0f; // push down
             if (Vector3Length(bounds_force) > 0) {
                 bounds_force =
-                    Vector3Scale(Vector3Normalize(bounds_force), 0.3f); // normalize and scale
+                    Vector3Scale(Vector3Normalize(bounds_force), BOUNDS_FORCE_SCALE); // normalize and scale
             }
 
             // Periodically change target direction for natural wandering behavior
@@ -193,8 +194,8 @@ void behavior_system(World *w, const GameContext *gc) {
             // Smoothly interpolate rotation towards target with angular damping
             float delta_yaw = target_yaw - rot->yaw;
             delta_yaw = fmodf(delta_yaw + PI, 2 * PI) - PI; // normalize angle difference
-            rot->yaw += delta_yaw * 0.1f; // partial turn per frame for smooth movement
-            rot->pitch += (target_pitch - rot->pitch) * 0.1f;
+            rot->yaw += delta_yaw * TURN_RATE; // partial turn per frame for smooth movement
+            rot->pitch += (target_pitch - rot->pitch) * TURN_RATE;
 
             rot->pitch = Clamp(rot->pitch, -PI / 12.0f, PI / 12.0f); // limit pitch range
 
