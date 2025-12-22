@@ -1,11 +1,11 @@
 #include "game/game.h"
+#include "render_scene.h"
 
 #include "raylib.h"
 #include "raymath.h"
 #include "systems/animation_system.h"
 #include "systems/behavior_system.h"
 #include "systems/movement_system.h"
-#include "systems/render_system.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -123,73 +123,7 @@ int main(void) {
             show_stats = !show_stats;
         }
 
-        if (gs.ps1_effect_enabled) {
-            // Render to low-resolution texture for PS1-style effect
-            BeginTextureMode(gs.render_texture);
-            ClearBackground((Color){0x48, 0x4a, 0x77});
-
-            render_system(&gs.world, ctx);
-
-            EndTextureMode();
-
-            // Draw the upscaled texture to screen
-            BeginDrawing();
-            ClearBackground((Color){0x48, 0x4a, 0x77});
-
-            DrawTexturePro(gs.render_texture.texture, (Rectangle){0, 0, 640, -480},
-                           (Rectangle){0, 0, GetScreenWidth(), GetScreenHeight()}, (Vector2){0, 0},
-                           0, WHITE);
-        } else {
-            // Render directly to screen without PS1 effect
-            BeginDrawing();
-            ClearBackground((Color){0x48, 0x4a, 0x77});
-
-            render_system(&gs.world, ctx);
-        }
-
-        // Draw debug text over fish if enabled
-        if (show_stats) {
-            for (int i = 0; i < gs.world.fish.dense_count; i++) {
-                int id = gs.world.fish.dense[i];
-                Position *p = PositionSet_try_get(&gs.world.positions, id);
-                Rotation *r = RotationSet_try_get(&gs.world.rotations, id);
-                Fish *f = &gs.world.fish.data[i];
-                if (!p || !f)
-                    continue;
-
-                // Convert world position to screen coordinates
-                Vector2 screen_pos = GetWorldToScreen(p->pos, ctx.camera);
-                screen_pos.y -= 60; // Offset higher above the fish
-
-                const char *state_text = (f->state == FISH_IDLE) ? "IDLE" : "SWIMMING";
-                DrawText(state_text, (int)screen_pos.x, (int)screen_pos.y, 16, GREEN);
-
-                // Display position data
-                char pos_text[64];
-                sprintf(pos_text, "POS: %.1f,%.1f,%.1f", p->pos.x, p->pos.y, p->pos.z);
-                DrawText(pos_text, (int)screen_pos.x, (int)screen_pos.y + 16, 12, WHITE);
-
-                // Display rotation data if available
-                if (r) {
-                    char rot_text[64];
-                    sprintf(rot_text, "ROT: Y%.1f P%.1f", r->yaw * RAD2DEG, r->pitch * RAD2DEG);
-                    DrawText(rot_text, (int)screen_pos.x, (int)screen_pos.y + 28, 12, WHITE);
-                }
-            }
-        }
-
-        if (show_stats) {
-            DrawRectangle(10, 10, 350, 140, Fade(BLACK, 0.7f));
-            DrawText(TextFormat("FPS: %d", GetFPS()), 20, 20, 20, WHITE);
-            DrawText(TextFormat("Entities: %d", gs.world.positions.dense_count), 20, 40, 20, WHITE);
-            DrawText(TextFormat("Fish: %d", gs.world.fish.dense_count), 20, 60, 20, WHITE);
-            DrawText(TextFormat("Models: %d", gs.world.models.dense_count), 20, 80, 20, WHITE);
-            DrawText(TextFormat("PS1 Effect: %s", gs.ps1_effect_enabled ? "ON" : "OFF"), 20, 100,
-                     16, WHITE);
-            DrawText("Press F1 to hide debug, T to toggle PS1", 20, 116, 16, GRAY);
-        }
-
-        EndDrawing();
+        render_scene(&gs, ctx, show_stats);
     }
 
     assets_destroy(&gs.assets);

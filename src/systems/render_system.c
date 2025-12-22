@@ -15,7 +15,7 @@ void render_aquarium_boundaries(Assets *assets) {
 
     rlBegin(RL_LINES);
 
-    rlColor4ub(0, 0, 0, 128);
+    rlColor4ub(0, 0, 0, BOUNDARY_LINE_ALPHA);
 
     // Ground edges
     rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
@@ -113,7 +113,8 @@ void render_system(World *w, FrameContext ctx) {
             RenderModel *rm = &w->models.data[i];
             if (p) {
                 float radius = COLLISION_MIN_DISTANCE * rm->scale / 2.0f;
-                DrawSphereWires(p->pos, radius, 8, 8, GREEN);
+                DrawSphereWires(p->pos, radius, DEBUG_SPHERE_SEGMENTS, DEBUG_SPHERE_SEGMENTS,
+                                GREEN);
             }
         }
     }
@@ -129,14 +130,14 @@ void render_system(World *w, FrameContext ctx) {
 
             if (f->state == FISH_SWIMMING) {
                 // Draw line to destination
-                Vector3 dest =
-                    Vector3Add(p->pos, Vector3Scale(Vector3Normalize(f->target_dir), 5.0f));
+                Vector3 dest = Vector3Add(
+                    p->pos, Vector3Scale(Vector3Normalize(f->target_dir), FISH_DEST_LINE_LENGTH));
                 DrawLine3D(p->pos, dest, GREEN);
             }
         }
 
         // Draw clownfish schooling pair lines
-        Vector3 clown_positions[10];
+        Vector3 clown_positions[MAX_CLOWNFISH_PAIRS];
         int clown_count = 0;
         int clownfish_type = fish_type_index_by_name(&ctx.game_context->fish_types, "clownfish");
         if (clownfish_type >= 0) {
@@ -145,7 +146,7 @@ void render_system(World *w, FrameContext ctx) {
                 Fish *f = &w->fish.data[i];
                 if (f->type_id == clownfish_type) {
                     Position *p = PositionSet_try_get(&w->positions, id);
-                    if (p && clown_count < 10) {
+                    if (p && clown_count < MAX_CLOWNFISH_PAIRS) {
                         clown_positions[clown_count++] = p->pos;
                     }
                 }

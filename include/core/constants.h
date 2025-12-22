@@ -64,6 +64,27 @@
 #define TURN_RATE 0.1f
 #define ANIMATION_FPS 24.0f
 
+#define RENDER_TEXTURE_WIDTH 640
+#define RENDER_TEXTURE_HEIGHT 480
+
+#define BACKGROUND_COLOR ((Color){0x48, 0x4a, 0x77, 255})
+
+#define BOUNDARY_LINE_ALPHA 128
+
+#define FISH_DEST_LINE_LENGTH 5.0f
+#define MAX_CLOWNFISH_PAIRS 10
+#define DEBUG_SPHERE_SEGMENTS 8
+
+#define DEBUG_RECT_X 10
+#define DEBUG_RECT_Y 10
+#define DEBUG_RECT_WIDTH 350
+#define DEBUG_RECT_HEIGHT 140
+
+#define DEBUG_TEXT_START_X 20
+#define DEBUG_TEXT_START_Y 20
+#define DEBUG_TEXT_SPACING 20
+#define DEBUG_TEXT_OFFSET_Y 60
+
 typedef uint8_t u8;
 typedef uint16_t u16;
 typedef uint32_t u32;
