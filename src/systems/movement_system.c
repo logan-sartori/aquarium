@@ -5,10 +5,11 @@
 #include <string.h>
 
 // Grid cell for spatial partitioning to enable efficient collision detection
-// by limiting checks to nearby entities only, preventing performance degradation in dense simulations.
+// by limiting checks to nearby entities only, preventing performance degradation in dense
+// simulations.
 typedef struct {
     int entities[GRID_CELL_CAPACITY]; // array of entity IDs in this cell
-    int count;        // number of entities in this cell
+    int count;                        // number of entities in this cell
 } GridCell;
 
 // 3D spatial hash grid to accelerate collision detection from O(n²) complexity
@@ -26,10 +27,11 @@ static void populate_collision_grid(CollisionGrid *grid, World *w) {
         int id = w->positions.dense[i];
         Position *p = &w->positions.data[i];
 
-        // Map world positions to grid indices, offsetting negative coordinates to ensure valid array access
-        int cx = (int)((p->pos.x + TANK_WIDTH/2) / GRID_SIZE);
+        // Map world positions to grid indices, offsetting negative coordinates to ensure valid
+        // array access
+        int cx = (int)((p->pos.x + TANK_WIDTH / 2) / GRID_SIZE);
         int cy = (int)(p->pos.y / GRID_SIZE);
-        int cz = (int)((p->pos.z + TANK_DEPTH/2) / GRID_SIZE);
+        int cz = (int)((p->pos.z + TANK_DEPTH / 2) / GRID_SIZE);
         if (cx >= 0 && cx < GRID_X && cy >= 0 && cy < GRID_Y && cz >= 0 && cz < GRID_Z) {
             GridCell *cell = &grid->cells[cx][cy][cz];
             // Cap cell occupancy to prevent excessive computation in dense areas
@@ -47,18 +49,24 @@ static void resolve_cell_collisions(CollisionGrid *grid, int cx, int cy, int cz,
     for (int i = 0; i < cell->count; i++) {
         int id1 = cell->entities[i];
         Position *p1 = PositionSet_try_get(&w->positions, id1);
+        RenderModel *rm1 = ModelSet_try_get(&w->models, id1);
+        float scale1 = rm1 ? rm1->scale : 1.0f;
         if (!p1)
             continue;
-        for (int j = i + 1; j < cell->count; j++) { // Only check higher indices to avoid redundant pair evaluations
+        for (int j = i + 1; j < cell->count;
+             j++) { // Only check higher indices to avoid redundant pair evaluations
             int id2 = cell->entities[j];
             Position *p2 = PositionSet_try_get(&w->positions, id2);
+            RenderModel *rm2 = ModelSet_try_get(&w->models, id2);
+            float scale2 = rm2 ? rm2->scale : 1.0f;
             if (!p2)
                 continue;
             Vector3 diff = Vector3Subtract(p1->pos, p2->pos); // vector from p2 to p1
             float dist = Vector3Length(diff);
-            if (dist < COLLISION_MIN_DISTANCE && dist > 0) {   // if too close but not coincident
-                Vector3 normal = Vector3Normalize(diff);       // direction to separate along
-                float overlap = COLLISION_MIN_DISTANCE - dist; // amount of overlap to resolve
+            float effective_dist = COLLISION_MIN_DISTANCE * (scale1 + scale2) / 2.0f;
+            if (dist < effective_dist && dist > 0) {     // if too close but not coincident
+                Vector3 normal = Vector3Normalize(diff); // direction to separate along
+                float overlap = effective_dist - dist;   // amount of overlap to resolve
                 // Move each entity apart by half the overlap in opposite directions
                 p1->pos = Vector3Add(p1->pos,
                                      Vector3Scale(normal, overlap * COLLISION_RESOLUTION_FACTOR));
@@ -88,18 +96,24 @@ static void resolve_adjacent_collisions(CollisionGrid *grid, int cx, int cy, int
                     for (int i = 0; i < cell->count; i++) {
                         int id1 = cell->entities[i];
                         Position *p1 = PositionSet_try_get(&w->positions, id1);
+                        RenderModel *rm1 = ModelSet_try_get(&w->models, id1);
+                        float scale1 = rm1 ? rm1->scale : 1.0f;
                         if (!p1)
                             continue;
                         for (int j = 0; j < adj->count; j++) {
                             int id2 = adj->entities[j];
                             Position *p2 = PositionSet_try_get(&w->positions, id2);
+                            RenderModel *rm2 = ModelSet_try_get(&w->models, id2);
+                            float scale2 = rm2 ? rm2->scale : 1.0f;
                             if (!p2)
                                 continue;
                             Vector3 diff = Vector3Subtract(p1->pos, p2->pos);
                             float dist = Vector3Length(diff);
-                            if (dist < COLLISION_MIN_DISTANCE && dist > 0) {
+                            float effective_dist =
+                                COLLISION_MIN_DISTANCE * (scale1 + scale2) / 2.0f;
+                            if (dist < effective_dist && dist > 0) {
                                 Vector3 normal = Vector3Normalize(diff);
-                                float overlap = COLLISION_MIN_DISTANCE - dist;
+                                float overlap = effective_dist - dist;
                                 // Separate overlapping entities
                                 p1->pos = Vector3Add(
                                     p1->pos,

@@ -1,4 +1,5 @@
 #include "systems/render_system.h"
+#include "core/constants.h"
 #include "raymath.h"
 #include <raylib.h>
 #include <rlgl.h>
@@ -126,7 +127,8 @@ void render_system(World *w, FrameContext ctx) {
 
         float scale = rm->scale != 0 ? rm->scale : 1.0f;
         if (r) {
-            // Handle rotated models by converting Euler angles to axis-angle for proper 3D orientation
+            // Handle rotated models by converting Euler angles to axis-angle for proper 3D
+            // orientation
             rlDisableBackfaceCulling();
 
             Quaternion q = QuaternionFromEuler(0.0f, r->yaw, r->pitch);
@@ -138,6 +140,19 @@ void render_system(World *w, FrameContext ctx) {
         } else {
             // Simple rendering for non-rotated entities (optimization)
             DrawModel(*m, p->pos, scale, WHITE);
+        }
+    }
+
+    // Draw collision hitboxes as wireframe spheres if enabled
+    if (ctx.show_hitboxes) {
+        for (int i = 0; i < w->models.dense_count; i++) {
+            int id = w->models.dense[i];
+            Position *p = PositionSet_try_get(&w->positions, id);
+            RenderModel *rm = &w->models.data[i];
+            if (p) {
+                float radius = COLLISION_MIN_DISTANCE * rm->scale / 2.0f;
+                DrawSphereWires(p->pos, radius, 8, 8, GREEN);
+            }
         }
     }
 

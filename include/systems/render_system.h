@@ -8,6 +8,7 @@ typedef struct {
     Camera camera;
     Lighting *lighting;
     Assets *assets;
+    bool show_hitboxes;
 } FrameContext;
 
 void render_system(World *w, FrameContext ctx);
