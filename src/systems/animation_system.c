@@ -5,7 +5,6 @@
 
 #include "systems/animation_system.h"
 #include "core/assets.h"
-#include <math.h>
 #include <raylib.h>
 
 /**

@@ -9,7 +9,6 @@
 #include "game/init.h"
 
 #include "raylib.h"
-#include "raymath.h"
 #include "systems/animation_system.h"
 #include "systems/behavior_system.h"
 #include "systems/movement_system.h"

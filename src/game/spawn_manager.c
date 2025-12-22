@@ -5,7 +5,6 @@
 
 #include "game/spawn_manager.h"
 #include "game/fish_types.h"
-#include "game/prop_types.h"
 #include "game/spawn.h"
 
 /**
