@@ -112,6 +112,11 @@ void init_game(GameState *gs) {
     // Connect lighting shader to assets for proper rendering pipeline
     assets_set_render_shader(&gs->assets, gs->lighting.shader);
 
+    // Create low-resolution render texture for PS1-style upscaling effect
+    gs->render_texture = LoadRenderTexture(640, 480);
+    SetTextureFilter(gs->render_texture.texture, TEXTURE_FILTER_POINT);
+    gs->ps1_effect_enabled = true;
+
     // Register models for all configured entity types to enable rendering
     assets_register_fish_types(&gs->assets, &gs->game_context.fish_types);
     assets_register_prop_types(&gs->assets, &gs->game_context.prop_types);

@@ -13,79 +13,39 @@ void render_aquarium_boundaries(Assets *assets) {
 
     rlDisableBackfaceCulling();
 
-    rlBegin(RL_TRIANGLES);
+    rlBegin(RL_LINES);
 
-    rlColor4ub(0, 0, 0, 60);
+    rlColor4ub(0, 0, 0, 128);
+
+    // Ground edges
     rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
     rlVertex3f(-TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-
-    rlColor4ub(0, 0, 0, 40);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-
-    rlColor4ub(0, 0, 0, 50);
-    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
     rlVertex3f(-TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
 
-    rlColor4ub(0, 0, 0, 60);
-    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    // Top edges
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
     rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+
+    // Vertical edges
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
     rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
     rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
     rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-
-    rlColor4ub(0, 0, 0, 50);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-
-    rlColor4ub(0, 0, 0, 40);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-
-    rlColor4ub(0, 0, 0, 50);
-    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
     rlVertex3f(-TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
-
-    rlColor4ub(0, 0, 0, 60);
-    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
-
-    rlColor4ub(0, 0, 0, 50);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
-    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
-    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
 
     rlEnd();
     rlEnableBackfaceCulling();
@@ -101,7 +61,7 @@ void render_system(World *w, FrameContext ctx) {
         lighting_apply(ctx.lighting, ctx.camera);
     }
 
-    // Draw boundaries first for depth layering and developer visibility
+    // Draw boundaries for developer visibility
     render_aquarium_boundaries(ctx.assets);
 
     // Render entities with distance-based culling to optimize performance
@@ -164,11 +124,13 @@ void render_system(World *w, FrameContext ctx) {
             int id = w->fish.dense[i];
             Position *p = PositionSet_try_get(&w->positions, id);
             Fish *f = &w->fish.data[i];
-            if (!p || !f) continue;
+            if (!p || !f)
+                continue;
 
             if (f->state == FISH_SWIMMING) {
                 // Draw line to destination
-                Vector3 dest = Vector3Add(p->pos, Vector3Scale(Vector3Normalize(f->target_dir), 5.0f));
+                Vector3 dest =
+                    Vector3Add(p->pos, Vector3Scale(Vector3Normalize(f->target_dir), 5.0f));
                 DrawLine3D(p->pos, dest, GREEN);
             }
         }
@@ -198,34 +160,4 @@ void render_system(World *w, FrameContext ctx) {
     }
 
     EndMode3D();
-
-    // Draw fish state text in debug mode
-    if (ctx.show_hitboxes) {
-        for (int i = 0; i < w->fish.dense_count; i++) {
-            int id = w->fish.dense[i];
-            Position *p = PositionSet_try_get(&w->positions, id);
-            Rotation *r = RotationSet_try_get(&w->rotations, id);
-            Fish *f = &w->fish.data[i];
-            if (!p || !f) continue;
-
-            // Convert world position to screen coordinates
-            Vector2 screen_pos = GetWorldToScreen(p->pos, ctx.camera);
-            screen_pos.y -= 60; // Offset higher above the fish
-
-            const char *state_text = (f->state == FISH_IDLE) ? "IDLE" : "SWIMMING";
-            DrawText(state_text, (int)screen_pos.x, (int)screen_pos.y, 16, GREEN);
-
-            // Display position data
-            char pos_text[64];
-            sprintf(pos_text, "POS: %.1f,%.1f,%.1f", p->pos.x, p->pos.y, p->pos.z);
-            DrawText(pos_text, (int)screen_pos.x, (int)screen_pos.y + 16, 12, WHITE);
-
-            // Display rotation data if available
-            if (r) {
-                char rot_text[64];
-                sprintf(rot_text, "ROT: Y%.1f P%.1f", r->yaw * RAD2DEG, r->pitch * RAD2DEG);
-                DrawText(rot_text, (int)screen_pos.x, (int)screen_pos.y + 28, 12, WHITE);
-            }
-        }
-    }
 }

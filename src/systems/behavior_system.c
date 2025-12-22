@@ -111,21 +111,21 @@ void behavior_system(World *w, const GameContext *gc) {
 
             // Calculate boundary avoidance force to keep fish within aquarium
             Vector3 bounds_force = {0};
-            if (p->pos.x < -(TANK_WIDTH/2 - BOUNDS_INNER_MARGIN))
+            if (p->pos.x < -(TANK_WIDTH / 2 - BOUNDS_INNER_MARGIN))
                 bounds_force.x = 1.0f; // push right
-            else if (p->pos.x > (TANK_WIDTH/2 - BOUNDS_INNER_MARGIN))
+            else if (p->pos.x > (TANK_WIDTH / 2 - BOUNDS_INNER_MARGIN))
                 bounds_force.x = -1.0f; // push left
-            if (p->pos.z < -(TANK_DEPTH/2 - BOUNDS_INNER_MARGIN))
+            if (p->pos.z < -(TANK_DEPTH / 2 - BOUNDS_INNER_MARGIN))
                 bounds_force.z = 1.0f; // push forward
-            else if (p->pos.z > (TANK_DEPTH/2 - BOUNDS_INNER_MARGIN))
+            else if (p->pos.z > (TANK_DEPTH / 2 - BOUNDS_INNER_MARGIN))
                 bounds_force.z = -1.0f; // push back
             if (p->pos.y < BOUNDS_INNER_MARGIN)
                 bounds_force.y = 1.0f; // push up
             else if (p->pos.y > (TANK_HEIGHT - BOUNDS_INNER_MARGIN))
                 bounds_force.y = -1.0f; // push down
             if (Vector3Length(bounds_force) > 0) {
-                bounds_force =
-                    Vector3Scale(Vector3Normalize(bounds_force), BOUNDS_FORCE_SCALE); // normalize and scale
+                bounds_force = Vector3Scale(Vector3Normalize(bounds_force),
+                                            BOUNDS_FORCE_SCALE); // normalize and scale
             }
 
             // Periodically change target direction for natural wandering behavior
