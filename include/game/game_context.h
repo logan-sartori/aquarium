@@ -1,6 +1,5 @@
 #pragma once
-#include "game/fish_types.h"
-#include "game/prop_types.h"
+#include "game/types.h"
 
 typedef struct {
     FishTypeTable fish_types; // table of all fish type definitions

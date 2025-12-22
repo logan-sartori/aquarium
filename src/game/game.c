@@ -1,4 +1,4 @@
-#include "game/spawn.h"
+#include "game/game.h"
 #include "core/assets.h"
 #include <stdlib.h>
 
@@ -83,4 +83,17 @@ void spawn_entities(World *w, const GameContext *gc, Assets *assets) {
     if (sand_type >= 0) {
         spawn_prop(w, gc, assets, sand_type, (Vector3){0, 0, 0});
     }
+}
+
+void init_game(GameState *gs) {
+    world_init(&gs->world);
+    game_context_init(&gs->game_context);
+    assets_init(&gs->assets);
+    lighting_init(&gs->lighting);
+    assets_set_render_shader(&gs->assets, gs->lighting.shader);
+
+    assets_register_fish_types(&gs->assets, &gs->game_context.fish_types);
+    assets_register_prop_types(&gs->assets, &gs->game_context.prop_types);
+
+    spawn_entities(&gs->world, &gs->game_context, &gs->assets);
 }

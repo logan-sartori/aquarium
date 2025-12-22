@@ -1,4 +1,4 @@
-#include "game/init.h"
+#include "game/game.h"
 
 #include "raylib.h"
 #include "raymath.h"
@@ -41,7 +41,6 @@ int main(void) {
         .camera = camera,
         .assets = &gs.assets,
         .lighting = &gs.lighting,
-        .scene = &gs.scene,
     };
 
     bool show_stats = false;

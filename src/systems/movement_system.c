@@ -129,9 +129,9 @@ void movement_system(World *w) {
             pos->pos.z += vel->vel.z * dt;
 
             // Clamp positions to aquarium bounds to prevent entities from escaping
-            pos->pos.x = Clamp(pos->pos.x, -25.0f, 25.0f);
-            pos->pos.y = Clamp(pos->pos.y, 0.0f, 20.0f);
-            pos->pos.z = Clamp(pos->pos.z, -12.5f, 12.5f);
+            pos->pos.x = Clamp(pos->pos.x, -TANK_WIDTH / 2, TANK_WIDTH / 2);
+            pos->pos.y = Clamp(pos->pos.y, 0.0f, TANK_HEIGHT);
+            pos->pos.z = Clamp(pos->pos.z, -TANK_DEPTH / 2, TANK_DEPTH / 2);
         }
     }
 
@@ -152,8 +152,8 @@ void movement_system(World *w) {
     // Final clamping to ensure no entity is outside bounds after collision resolution
     for (int i = 0; i < w->positions.dense_count; i++) {
         Position *pos = &w->positions.data[i];
-        pos->pos.x = Clamp(pos->pos.x, -25.0f, 25.0f);
-        pos->pos.y = Clamp(pos->pos.y, 0.0f, 20.0f);
-        pos->pos.z = Clamp(pos->pos.z, -12.5f, 12.5f);
+        pos->pos.x = Clamp(pos->pos.x, -TANK_WIDTH / 2, TANK_WIDTH / 2);
+        pos->pos.y = Clamp(pos->pos.y, 0.0f, TANK_HEIGHT);
+        pos->pos.z = Clamp(pos->pos.z, -TANK_DEPTH / 2, TANK_DEPTH / 2);
     }
 }

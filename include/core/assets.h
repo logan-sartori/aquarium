@@ -1,7 +1,6 @@
 #pragma once
 #include "constants.h"
-#include "game/fish_types.h"
-#include "game/prop_types.h"
+#include "game/types.h"
 #include "raylib.h"
 #include <stdint.h>
 

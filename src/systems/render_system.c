@@ -1,8 +1,90 @@
 #include "systems/render_system.h"
-#include "game/scene.h"
 #include "raymath.h"
 #include <raylib.h>
 #include <rlgl.h>
+
+void render_aquarium_boundaries(Assets *assets) {
+    (void)assets; // unused for now
+
+    rlDisableBackfaceCulling();
+
+    rlBegin(RL_TRIANGLES);
+
+    rlColor4ub(0, 0, 0, 60);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+
+    rlColor4ub(0, 0, 0, 40);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+
+    rlColor4ub(0, 0, 0, 50);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+
+    rlColor4ub(0, 0, 0, 60);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+
+    rlColor4ub(0, 0, 0, 50);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+
+    rlColor4ub(0, 0, 0, 40);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+
+    rlColor4ub(0, 0, 0, 50);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+
+    rlColor4ub(0, 0, 0, 60);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, TANK_DEPTH / 2);
+
+    rlColor4ub(0, 0, 0, 50);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, TANK_HEIGHT, -TANK_DEPTH / 2);
+    rlVertex3f(-TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+    rlVertex3f(TANK_WIDTH / 2, -0.01f, -TANK_DEPTH / 2);
+
+    rlEnd();
+    rlEnableBackfaceCulling();
+}
 
 void render_system(World *w, FrameContext ctx) {
     BeginMode3D(ctx.camera);
@@ -11,7 +93,7 @@ void render_system(World *w, FrameContext ctx) {
         lighting_apply(ctx.lighting, ctx.camera);
     }
 
-    scene_render(ctx.scene, ctx.assets);
+    render_aquarium_boundaries(ctx.assets);
 
     for (int i = 0; i < w->models.dense_count; i++) {
         int id = w->models.dense[i];
