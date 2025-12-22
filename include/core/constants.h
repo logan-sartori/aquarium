@@ -57,9 +57,9 @@
 
 // Spatial partitioning for collision optimization
 #define GRID_SIZE 5.0f
-#define GRID_X 10  // (-25 to 25) / 5
-#define GRID_Y 4   // (0 to 20) / 5
-#define GRID_Z 5   // (-12.5 to 12.5) / 5
+#define GRID_X 10 // (-25 to 25) / 5
+#define GRID_Y 4  // (0 to 20) / 5
+#define GRID_Z 5  // (-12.5 to 12.5) / 5
 
 // Type aliases for clarity
 typedef uint8_t u8;

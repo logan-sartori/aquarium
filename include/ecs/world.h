@@ -21,7 +21,7 @@ DECLARE_SPARSE_SET(RenderModel, ModelSet, MAX_ENTITIES)
 DECLARE_SPARSE_SET(Velocity, VelocitySet, MAX_ENTITIES)
 DECLARE_SPARSE_SET(Rotation, RotationSet, MAX_ENTITIES)
 DECLARE_SPARSE_SET(Fish, FishSet, MAX_ENTITIES)
-DECLARE_SPARSE_SET(Food, FoodSet, MAX_ENTITIES)
+
 DECLARE_SPARSE_SET(AnimationData, AnimationSet, MAX_ENTITIES)
 
 /**
@@ -44,7 +44,7 @@ typedef struct {
     VelocitySet velocities;
     RotationSet rotations;
     FishSet fish;
-    FoodSet foods;
+
     AnimationSet animations;
 } World;
 
@@ -60,4 +60,3 @@ void world_init(World *w);
  * @return New entity ID
  */
 Entity world_new_entity(World *w);
-void world_destroy_entity(World *w, Entity e);

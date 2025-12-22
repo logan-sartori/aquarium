@@ -36,9 +36,7 @@ static Vector3 calculate_separation_force(World *w, Vector3 pos, int exclude_id,
         int id2 = w->positions.dense[j];
         if (id2 == exclude_id)
             continue;
-        // Skip food entities
-        if (FoodSet_try_get(&w->foods, id2))
-            continue;
+
         Position *p2 = &w->positions.data[j];
         Vector3 diff = Vector3Subtract(pos, p2->pos);
         float dist = Vector3Length(diff);

@@ -46,10 +46,6 @@ typedef struct {
     Vector3 target_dir;
 } Fish;
 
-/** @brief Food component for edible particles */
-typedef struct {
-} Food;
-
 /** @brief Animation component for animated models */
 typedef struct {
     int anim_index;

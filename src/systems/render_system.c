@@ -41,7 +41,8 @@ void render_system(World *w, FrameContext ctx) {
 
         // Frustum culling: skip entities far from camera
         float dist = Vector3Distance(ctx.camera.position, p->pos);
-        if (dist > 60.0f) continue;
+        if (dist > 60.0f)
+            continue;
 
         Model *m = assets_get_model(ctx.assets, (int)rm->model_id);
         if (!m)

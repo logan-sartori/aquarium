@@ -90,29 +90,3 @@ Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type
 
     return e;
 }
-
-/**
- * @brief Spawns a food entity at the specified position.
- */
-Entity spawn_food(World *w, Assets *assets, Vector3 pos) {
-    Entity e = world_new_entity(w);
-    if (e == INVALID_ENTITY)
-        return INVALID_ENTITY;
-
-    int id = (int)entity_index(e);
-
-    PositionSet_add(&w->positions, id, (Position){pos});
-    VelocitySet_add(&w->velocities, id, (Velocity){(Vector3){0, 0.1f, 0}});
-    FoodSet_add(&w->foods, id, (Food){});
-
-    // Use rock model as food for now
-    int model_id = assets_register_model(assets, "assets/rock_small.glb");
-    if (model_id < 0) {
-        TraceLog(LOG_ERROR, "Failed to load food model");
-        return INVALID_ENTITY;
-    }
-    RenderModel rm = {.model_id = model_id, .scale = 0.2f};
-    ModelSet_add(&w->models, id, rm);
-
-    return e;
-}
