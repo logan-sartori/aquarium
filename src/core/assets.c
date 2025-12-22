@@ -1,5 +1,6 @@
 #include "core/assets.h"
 #include "raylib.h"
+#include <raymath.h>
 #include <string.h>
 
 void assets_init(Assets *a) {
@@ -56,6 +57,7 @@ int assets_register_model(Assets *a, const char *path) {
         return -1;
     }
     a->models[id] = LoadModel(path);
+    a->models[id].transform = MatrixRotateX(DEG2RAD * -90.0f);
 
     a->anim_counts[id] = 0;
     a->animations[id] = LoadModelAnimations(path, &a->anim_counts[id]);

@@ -92,10 +92,10 @@ void spawn_entities(World *w, const GameContext *gc, Assets *assets) {
     }
 
     // Spawn ground prop to provide environmental context and visual reference
-    int sand_type = prop_type_index_by_name(&gc->prop_types, "sand_floor");
-    if (sand_type >= 0) {
-        spawn_prop(w, gc, assets, sand_type, (Vector3){0, 0, 0});
-    }
+    // int sand_type = prop_type_index_by_name(&gc->prop_types, "sand_floor");
+    // if (sand_type >= 0) {
+    //     spawn_prop(w, gc, assets, sand_type, (Vector3){0, 0, 0});
+    // }
 }
 
 /// Initializes the entire game state in dependency order to ensure assets are loaded
