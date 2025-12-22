@@ -1,11 +1,3 @@
-/**
- * @file main.c
- * @brief Main entry point for the aquarium ECS simulation.
- *
- * Initializes the ECS world, loads assets, sets up the game context, and runs
- * the main simulation loop with rendering, behavior updates, and user input.
- */
-
 #include "game/init.h"
 
 #include "raylib.h"
@@ -16,28 +8,18 @@
 #include <stdlib.h>
 #include <time.h>
 
-/**
- * @brief Main application entry point.
- *
- * Sets up Raylib, initializes the game, and runs the simulation loop
- * handling input, updates, and rendering.
- *
- * @return Exit code (0 on success).
- */
 int main(void) {
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(1280, 800, "Aquarium");
     SetTargetFPS(120);
-    srand(time(NULL)); // Seed random number generator
+    srand(time(NULL));
 
-    // Initialize camera for 3D view of the aquarium
-    // Positioned above and behind the tank for a good overview
     Camera camera = {0};
-    camera.position = (Vector3){0, 12, 30}; // Camera position (x, y, z)
-    camera.target = (Vector3){0, 8, 0};     // Look-at target (center of tank)
-    camera.up = (Vector3){0, 1, 0};         // Up vector (Y-axis up)
-    camera.fovy = 45;                       // Field of view in degrees
-    camera.projection = CAMERA_PERSPECTIVE; // Perspective projection
+    camera.position = (Vector3){0, 12, 30};
+    camera.target = (Vector3){0, 8, 0};
+    camera.up = (Vector3){0, 1, 0};
+    camera.fovy = 45;
+    camera.projection = CAMERA_PERSPECTIVE;
 
     GameState gs;
     init_game(&gs);
@@ -49,29 +31,25 @@ int main(void) {
         .scene = &gs.scene,
     };
 
-    bool show_stats = false; // Toggle for stats display
+    bool show_stats = false;
 
-    // Main simulation loop
     while (!WindowShouldClose()) {
-        // Update systems in order: animation, behavior, movement
+
         animation_system(&gs.world, &gs.assets);
         behavior_system(&gs.world, &gs.game_context);
         movement_system(&gs.world);
 
-        // Handle user input
         if (IsKeyPressed(KEY_F1)) {
-            show_stats = !show_stats; // Toggle stats display
+            show_stats = !show_stats;
         }
 
-        // Render frame
         BeginDrawing();
-        ClearBackground((Color){0x48, 0x4a, 0x77}); // Ocean blue background
+        ClearBackground((Color){0x48, 0x4a, 0x77});
 
         render_system(&gs.world, ctx);
 
-        // Draw toggleable stats UI overlay
         if (show_stats) {
-            DrawRectangle(10, 10, 300, 120, Fade(BLACK, 0.7f)); // Semi-transparent panel
+            DrawRectangle(10, 10, 300, 120, Fade(BLACK, 0.7f));
             DrawText(TextFormat("FPS: %d", GetFPS()), 20, 20, 20, WHITE);
             DrawText(TextFormat("Entities: %d", gs.world.positions.dense_count), 20, 40, 20, WHITE);
             DrawText(TextFormat("Fish: %d", gs.world.fish.dense_count), 20, 60, 20, WHITE);

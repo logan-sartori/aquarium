@@ -1,19 +1,6 @@
-/**
- * @file lighting_system.c
- * @brief Implementation of dynamic lighting system.
- */
-
 #include "systems/lighting_system.h"
 #include "raymath.h"
 
-/**
- * @brief Initializes the lighting system with default values.
- *
- * Loads the lighting shader, sets up uniform locations, and configures
- * default key and fill lights for underwater ambiance.
- *
- * @param l Pointer to Lighting struct to initialize.
- */
 void lighting_init(Lighting *l) {
     l->shader = LoadShader("assets/shaders/lighting.vs", "assets/shaders/lighting.fs");
 
@@ -29,7 +16,6 @@ void lighting_init(Lighting *l) {
 
     l->ambient_loc = GetShaderLocation(l->shader, "ambient");
 
-    // aquarium defaults
     l->key_dir = Vector3Normalize((Vector3){-0.3f, -1.0f, -0.4f});
     l->key_color = (Vector3){1.0f, 1.0f, 1.0f};
     l->key_intensity = 1.0f;
@@ -41,15 +27,6 @@ void lighting_init(Lighting *l) {
     l->ambient = 0.25f;
 }
 
-/**
- * @brief Applies lighting settings to the active shader.
- *
- * Updates shader uniforms with light directions, colors, intensities,
- * and camera view position for dynamic lighting.
- *
- * @param l Lighting configuration.
- * @param cam Active camera for view position.
- */
 void lighting_apply(const Lighting *l, Camera cam) {
     SetShaderValue(l->shader, l->view_pos_loc, &cam.position, SHADER_UNIFORM_VEC3);
 

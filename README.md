@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The Aquarium ECS project is a 3D simulation of an underwater aquarium built using an Entity-Component-System (ECS) architecture in C. It leverages Raylib for graphics and input handling. The simulation features fish that swim, behave autonomously, and interact within a bounded tank environment. The project emphasizes clean, modular code with a focus on performance and extensibility.
+The Aquarium ECS project is a 3D simulation of an underwater aquarium built using an Entity-Component-System (ECS) architecture in C. It leverages Raylib for graphics and input handling. The simulation features fish that swim, behave autonomously, and interact within a bounded tank environment. The project emphasizes clean, modular code with a focus on performance, extensibility, and clear documentation explaining the rationale behind design decisions in the ECS framework.
 
 Key features:
 - ECS architecture for scalable entity management
@@ -111,6 +111,7 @@ cd build && ./aquarium
 - **Headers**: `#pragma once`, relative includes.
 - **Error Handling**: Minimal asserts; assume success.
 - **Linting**: `clang-format` for formatting, `clang-tidy` for checks.
+- **Documentation**: Doxygen-style comments explain the "why" behind functions, structs, and logic in the ECS architecture, focusing on purpose and reasoning rather than implementation details. Logic comments (//) similarly emphasize rationale.
 
 ## Assets
 

@@ -1,25 +1,7 @@
-/**
- * @file spawn.c
- * @brief Low-level entity spawning functions.
- */
-
 #include "game/spawn.h"
 #include "core/assets.h"
 #include <stdlib.h>
 
-/**
- * @brief Spawns a fish entity at the specified position.
- *
- * Creates a new fish entity with Position, Velocity, Rotation, Fish, Animation,
- * and RenderModel components. Initializes fish-specific data like state and direction.
- *
- * @param w ECS World to add entity to.
- * @param gc GameContext for fish type data.
- * @param assets Asset system for model loading.
- * @param type_id Index of fish type to spawn.
- * @param pos Initial position.
- * @return New entity ID or INVALID_ENTITY on failure.
- */
 Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, Vector3 pos) {
     Entity e = world_new_entity(w);
     if (e == INVALID_ENTITY)
@@ -42,12 +24,11 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
 
     FishSet_add(&w->fish, id, (Fish){type_id, FISH_IDLE, 0.0f, (Vector3){0, 0, 1}});
 
-    // Randomize animation start time to prevent synchronization
     float initial_time = 0.0f;
     int anim_count;
     ModelAnimation *animations = assets_get_animations(assets, model_id, &anim_count);
     if (animations && anim_count > 0) {
-        ModelAnimation anim = animations[0]; // Assuming anim_index 0
+        ModelAnimation anim = animations[0];
         initial_time = ((float)rand() / RAND_MAX) * anim.frameCount;
     }
     AnimationSet_add(&w->animations, id, (AnimationData){0, initial_time});
@@ -65,9 +46,6 @@ Entity spawn_fish(World *w, const GameContext *gc, Assets *assets, int type_id, 
     return e;
 }
 
-/**
- * @brief Spawns a prop entity at the specified position.
- */
 Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type_id, Vector3 pos) {
     Entity e = world_new_entity(w);
     if (e == INVALID_ENTITY)
@@ -92,18 +70,10 @@ Entity spawn_prop(World *w, const GameContext *gc, Assets *assets, int prop_type
 }
 
 void spawn_entities(World *w, const GameContext *gc, Assets *assets) {
-    // Spawn entities directly
+
     int clownfish_type = fish_type_index_by_name(&gc->fish_types, "clownfish");
     if (clownfish_type >= 0) {
         spawn_fish(w, gc, assets, clownfish_type, (Vector3){-5, 5, 0});
         spawn_fish(w, gc, assets, clownfish_type, (Vector3){5, 5, 0});
     }
-
-    // int rock_type = prop_type_index_by_name(&gc->prop_types, "rock_small");
-    // if (rock_type >= 0) {
-    //     spawn_prop(w, gc, assets, rock_type, (Vector3){-5, 2.5f, 3});
-    //     spawn_prop(w, gc, assets, rock_type, (Vector3){-5.5, 2.5f, 3});
-    //     spawn_prop(w, gc, assets, rock_type, (Vector3){-5.5, 2.5f, 5});
-    //     spawn_prop(w, gc, assets, rock_type, (Vector3){-6, 3.0f, 4});
-    // }
 }

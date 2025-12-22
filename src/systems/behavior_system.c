@@ -1,34 +1,14 @@
-/**
- * @file behavior_system.c
- * @brief Implementation of fish AI behavior system.
- *
- * This system simulates realistic fish movement and behavior using a combination of
- * state-based AI, steering forces, and environmental interactions. Fish exhibit
- * natural patterns like schooling, idling, feeding, and boundary avoidance.
- *
- * WHY: Real fish don't move randomly; they respond to social cues (schooling),
- * environmental stimuli (food, obstacles), and survival instincts (avoidance).
- * This creates immersive, lifelike aquarium behavior.
- *
- * HOW: Each fish has states (idle/swimming) and behaviors computed via force vectors
- * that are combined and applied to guide movement. Forces include cohesion (group
- * sticking), alignment (matching directions), separation (avoiding crowding),
- * food attraction, collision avoidance, and bounds repulsion.
- */
-
 #include "systems/behavior_system.h"
 #include "raymath.h"
 #include <math.h>
 #include <stdlib.h>
 
-// Helper function to generate a random normalized direction vector
 static Vector3 generate_random_direction(float horizontal_spread, float vertical_spread) {
     return Vector3Normalize((Vector3){((float)rand() / RAND_MAX - 0.5f) * horizontal_spread,
                                       ((float)rand() / RAND_MAX - 0.5f) * vertical_spread,
                                       ((float)rand() / RAND_MAX - 0.5f) * horizontal_spread});
 }
 
-// Helper function to calculate separation force from nearby entities (excluding food)
 static Vector3 calculate_separation_force(World *w, Vector3 pos, int exclude_id, float max_dist) {
     Vector3 separation = {0};
     int count = 0;
@@ -41,7 +21,7 @@ static Vector3 calculate_separation_force(World *w, Vector3 pos, int exclude_id,
         Vector3 diff = Vector3Subtract(pos, p2->pos);
         float dist = Vector3Length(diff);
         if (dist > 0 && dist < max_dist) {
-            // Inverse square law for repulsion
+
             diff = Vector3Scale(Vector3Normalize(diff), 1.0f / (dist * dist));
             separation = Vector3Add(separation, diff);
             count++;
@@ -53,21 +33,9 @@ static Vector3 calculate_separation_force(World *w, Vector3 pos, int exclude_id,
     return separation;
 }
 
-/**
- * @brief Implementation of fish AI behavior system.
- *
- * This system simulates simple fish movement with idle and swimming behaviors.
- * Fish hover in place or swim with basic avoidance and random direction changes.
- *
- * WHY: Simplified behavior for easier maintenance and clearer simulation.
- *
- * HOW: Fish alternate between idle (hovering) and swimming (moving with forces for
- * separation and bounds avoidance).
- */
 void behavior_system(World *w, const GameContext *gc) {
     float dt = GetFrameTime();
 
-    // Compute schooling data for clownfish pairs
     int clownfish_type = fish_type_index_by_name(&gc->fish_types, "clownfish");
     Vector3 sum_pos = {0};
     Vector3 sum_vel = {0};
@@ -106,17 +74,13 @@ void behavior_system(World *w, const GameContext *gc) {
 
         fish->state_timer += dt;
 
-        // Fish behavior states: IDLE (hovering), SWIMMING (active movement)
         if (fish->state == FISH_IDLE) {
-            // WHY: Hovering conserves energy and mimics natural pauses.
-            // HOW: Move slowly in a stable direction with slight random perturbations.
+
             vel->vel = Vector3Scale(fish->target_dir, speed * IDLE_SPEED_MULTIPLIER);
 
-            // Update rotation to face movement direction
             rot->yaw = atan2f(fish->target_dir.z, -fish->target_dir.x);
             rot->pitch = 0.0f;
 
-            // Transition back to swimming after idle duration
             if (fish->state_timer > IDLE_DURATION) {
                 fish->state = FISH_SWIMMING;
                 fish->state_timer = 0.0f;
@@ -126,12 +90,10 @@ void behavior_system(World *w, const GameContext *gc) {
             if (!p)
                 continue;
 
-            // General separation from other entities
             Vector3 general_separation =
                 calculate_separation_force(w, p->pos, id, SEPARATION_DISTANCE);
             general_separation = Vector3Scale(general_separation, GENERAL_SEPARATION_WEIGHT);
 
-            // Bounds avoidance
             Vector3 bounds_force = {0};
             if (p->pos.x < -20.0f)
                 bounds_force.x = 1.0f;
@@ -149,26 +111,22 @@ void behavior_system(World *w, const GameContext *gc) {
                 bounds_force = Vector3Scale(Vector3Normalize(bounds_force), 0.3f);
             }
 
-            // Periodic random direction changes
             if (fish->state_timer > wander_time) {
                 fish->state_timer = 0.0f;
                 fish->target_dir = generate_random_direction(RANDOM_DIRECTION_SPREAD,
                                                              RANDOM_DIRECTION_VERTICAL_SPREAD);
             }
 
-            // Schooling for clownfish pairs
             if (fish->type_id == clownfish_type && school_count == 2) {
-                // Cohesion: steer towards group center
+
                 Vector3 to_center = Vector3Subtract(avg_pos, p->pos);
                 float dist_to_center = Vector3Length(to_center);
                 Vector3 cohesion = dist_to_center > 0.1f ? Vector3Scale(Vector3Normalize(to_center),
                                                                         SCHOOLING_COHESION_WEIGHT)
                                                          : (Vector3){0};
 
-                // Alignment: match average group direction
                 Vector3 alignment = Vector3Scale(avg_dir, SCHOOLING_ALIGNMENT_WEIGHT);
 
-                // Separation: avoid crowding within the pair
                 Vector3 separation = {0};
                 int sep_count = 0;
                 for (int j = 0; j < w->fish.dense_count; j++) {
@@ -192,18 +150,16 @@ void behavior_system(World *w, const GameContext *gc) {
                 }
                 separation = Vector3Scale(separation, SCHOOLING_SEPARATION_WEIGHT);
 
-                // Combine schooling forces with random and environmental
                 Vector3 schooling_force = Vector3Add(Vector3Add(cohesion, alignment), separation);
                 fish->target_dir = Vector3Normalize(Vector3Add(
                     fish->target_dir,
                     Vector3Add(schooling_force, Vector3Add(general_separation, bounds_force))));
             } else {
-                // Individual behavior: blend wandering with environmental forces
+
                 fish->target_dir = Vector3Normalize(
                     Vector3Add(fish->target_dir, Vector3Add(general_separation, bounds_force)));
             }
 
-            // Smooth rotation and movement towards target
             Vector3 clamped_target = fish->target_dir;
             clamped_target.y = Clamp(clamped_target.y, -sinf(PI / 12.0f), sinf(PI / 12.0f));
             clamped_target = Vector3Normalize(clamped_target);
@@ -222,7 +178,6 @@ void behavior_system(World *w, const GameContext *gc) {
                                            sinf(rot->yaw) * cosf(rot->pitch)};
             vel->vel = Vector3Scale(facing_dir, speed);
 
-            // Small chance to idle
             if ((float)rand() / RAND_MAX < SWIMMING_IDLE_CHANCE) {
                 fish->state = FISH_IDLE;
                 fish->state_timer = 0.0f;

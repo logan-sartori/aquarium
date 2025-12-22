@@ -1,27 +1,12 @@
-/**
- * @file assets.c
- * @brief Implementation of the asset management system.
- */
-
 #include "core/assets.h"
 #include "raylib.h"
 #include <string.h>
 
-/**
- * @brief Initializes the assets system.
- *
- * Zeros out the Assets struct and marks it as initialized.
- *
- * @param a Pointer to Assets to initialize.
- */
 void assets_init(Assets *a) {
     memset(a, 0, sizeof(*a));
     a->initialized = true;
 }
 
-/**
- * @brief Cleans up and destroys all loaded assets.
- */
 void assets_destroy(Assets *a) {
     if (!a || !a->initialized)
         return;
@@ -40,9 +25,6 @@ void assets_destroy(Assets *a) {
     a->initialized = false;
 }
 
-/**
- * @brief Finds existing model by file path for deduplication.
- */
 static int assets_find_model_by_path(const Assets *a, const char *path) {
     for (int i = 0; i < a->count; i++) {
         if (strcmp(a->paths[i], path) == 0)
@@ -51,9 +33,6 @@ static int assets_find_model_by_path(const Assets *a, const char *path) {
     return -1;
 }
 
-/**
- * @brief Registers a new 3D model from file path.
- */
 int assets_register_model(Assets *a, const char *path) {
     if (!a || !a->initialized || !path || !path[0])
         return -1;
@@ -69,18 +48,15 @@ int assets_register_model(Assets *a, const char *path) {
 
     int id = a->count++;
 
-    // store path for future dedup
     strncpy(a->paths[id], path, sizeof(a->paths[id]) - 1);
     a->paths[id][sizeof(a->paths[id]) - 1] = '\0';
 
-    // load model
     if (!FileExists(path)) {
         TraceLog(LOG_ERROR, "Missing model file: %s", path);
         return -1;
     }
     a->models[id] = LoadModel(path);
 
-    // Load animations if available
     a->anim_counts[id] = 0;
     a->animations[id] = LoadModelAnimations(path, &a->anim_counts[id]);
 
@@ -95,9 +71,6 @@ int assets_register_model(Assets *a, const char *path) {
     return id;
 }
 
-/**
- * @brief Retrieves a pointer to a registered model.
- */
 Model *assets_get_model(Assets *a, int model_id) {
     if (!a || !a->initialized)
         return NULL;
@@ -108,9 +81,6 @@ Model *assets_get_model(Assets *a, int model_id) {
     return &a->models[model_id];
 }
 
-/**
- * @brief Retrieves animations for a model.
- */
 ModelAnimation *assets_get_animations(Assets *a, int model_id, int *count) {
     if (!a || !a->initialized || model_id < 0 || model_id >= a->count || !a->loaded[model_id]) {
         *count = 0;
@@ -120,16 +90,12 @@ ModelAnimation *assets_get_animations(Assets *a, int model_id, int *count) {
     return a->animations[model_id];
 }
 
-/**
- * @brief Sets the global rendering shader.
- */
 void assets_set_render_shader(Assets *a, Shader shader) {
     if (!a || !a->initialized)
         return;
 
     a->render_shader = shader;
 
-    // Apply shader to all loaded models
     for (int i = 0; i < a->count; i++) {
         if (a->loaded[i]) {
             for (int j = 0; j < a->models[i].materialCount; j++) {
@@ -139,9 +105,6 @@ void assets_set_render_shader(Assets *a, Shader shader) {
     }
 }
 
-/**
- * @brief Registers fish type data with the assets system.
- */
 void assets_register_fish_types(Assets *a, FishTypeTable *fish_types) {
     for (int i = 0; i < fish_types->count; i++) {
         int id = assets_register_model(a, fish_types->types[i].model_path);
@@ -154,9 +117,6 @@ void assets_register_fish_types(Assets *a, FishTypeTable *fish_types) {
     }
 }
 
-/**
- * @brief Registers prop type data with the assets system.
- */
 void assets_register_prop_types(Assets *a, PropTypeTable *prop_types) {
     for (int i = 0; i < prop_types->count; i++) {
         int id = assets_register_model(a, prop_types->types[i].model_path);
