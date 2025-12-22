@@ -1,5 +1,6 @@
 #include "game/game.h"
 #include "core/assets.h"
+#include "game/types.h"
 #include <stdlib.h>
 
 /// Spawns a fish entity with all necessary ECS components to enable autonomous behavior
@@ -83,6 +84,11 @@ void spawn_entities(World *w, const GameContext *gc, Assets *assets) {
     if (clownfish_type >= 0) {
         spawn_fish(w, gc, assets, clownfish_type, (Vector3){-5, 5, 0});
         spawn_fish(w, gc, assets, clownfish_type, (Vector3){5, 5, 0});
+    }
+
+    int tang_type = fish_type_index_by_name(&gc->fish_types, "tang");
+    if (tang_type >= 0) {
+        spawn_fish(w, gc, assets, tang_type, (Vector3){-10, 10, 0});
     }
 
     // Spawn ground prop to provide environmental context and visual reference
