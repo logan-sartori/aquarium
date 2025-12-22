@@ -14,7 +14,7 @@
 /// to enable exploration of the aquarium environment and entity behaviors.
 int main(void) {
     // Enable anti-aliasing for smoother visual rendering
-    SetConfigFlags(FLAG_MSAA_4X_HINT);
+    // SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Aquarium");
     // Target high frame rate for smooth real-time simulation
     SetTargetFPS(TARGET_FPS);
