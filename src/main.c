@@ -49,11 +49,11 @@ int main(void) {
         .camera = camera,
         .assets = &gs.assets,
         .lighting = &gs.lighting,
+        .game_context = &gs.game_context,
         .show_hitboxes = false,
     };
 
     bool show_stats = false;
-    bool show_hitboxes = false;
 
     // Main simulation loop processing input, updating ECS systems, and rendering
     while (!WindowShouldClose()) {
@@ -94,7 +94,7 @@ int main(void) {
         // Update camera target to maintain orbital distance from look position
         camera.target = Vector3Add(camera.position, Vector3Scale(forward, camera_distance));
         ctx.camera = camera;
-        ctx.show_hitboxes = show_hitboxes;
+        ctx.show_hitboxes = show_stats;
 
         // Update ECS systems in dependency order for correct simulation
         animation_system(&gs.world, &gs.assets);
@@ -105,23 +105,18 @@ int main(void) {
             show_stats = !show_stats;
         }
 
-        if (IsKeyPressed(KEY_H)) {
-            show_hitboxes = !show_hitboxes;
-        }
-
         BeginDrawing();
         ClearBackground((Color){0x48, 0x4a, 0x77});
 
         render_system(&gs.world, ctx);
 
         if (show_stats) {
-            DrawRectangle(10, 10, 350, 140, Fade(BLACK, 0.7f));
+            DrawRectangle(10, 10, 350, 120, Fade(BLACK, 0.7f));
             DrawText(TextFormat("FPS: %d", GetFPS()), 20, 20, 20, WHITE);
             DrawText(TextFormat("Entities: %d", gs.world.positions.dense_count), 20, 40, 20, WHITE);
             DrawText(TextFormat("Fish: %d", gs.world.fish.dense_count), 20, 60, 20, WHITE);
             DrawText(TextFormat("Models: %d", gs.world.models.dense_count), 20, 80, 20, WHITE);
-            DrawText(TextFormat("Hitboxes: %s (H to toggle)", show_hitboxes ? "On" : "Off"), 20, 100, 20, WHITE);
-            DrawText("Press F1 to hide debug", 20, 140, 16, GRAY);
+            DrawText("Press F1 to hide debug", 20, 100, 16, GRAY);
         }
 
         EndDrawing();
